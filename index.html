@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>메카 라쿤: 스크랩 디펜스 v0.0.0.1</title>
+  <title>메카 라쿤: 스크랩 디펜스 v0.0.0.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -178,8 +178,8 @@
       <div id="weaponTierBadge" class="rounded-lg bg-[#3b372e]/90 border border-[#8c7342] px-2.5 py-1 text-[11px] font-bold text-[#f2c14e]">
         🔫 Lv.1 리볼버
       </div>
-      <div id="versionBadge" class="rounded-lg bg-[#252720]/85 border border-[#4a4e42] px-2 py-1 text-[11px] font-bold text-[#a3a899]">
-        v0.0.0.1
+      <div id="versionBadge" class="rounded-lg bg-[#142030]/90 border border-[#00d2ff]/60 px-2 py-1 text-[11px] font-bold text-[#7be8ff]">
+        v0.0.0.3
       </div>
     </div>
   </header>
@@ -1445,55 +1445,66 @@
     for (let i = floatTexts.length - 1; i >= 0; i--) {
       const ft = floatTexts[i];
       ft.y += ft.vy * dt;
-      ft.vy *= Math.pow(0.45, dt);
       ft.life -= dt;
       if (ft.life <= 0) floatTexts.splice(i, 1);
     }
 
-    if (phase === 'night' && spawnQueue.length === 0 && enemies.length === 0) {
-      completeNightWave();
-    }
-
     if (phase === 'night') {
-      document.getElementById('enemyLeftText').textContent = (enemies.length + spawnQueue.length).toString();
-      updateHpAndRes();
+      document.getElementById('enemyLeftText').textContent = spawnQueue.length + enemies.length;
+      if (spawnQueue.length === 0 && enemies.length === 0 && state.baseHp > 0) {
+        completeNightWave();
+      }
     }
 
+    updateHpAndRes();
     updateFullAuto(rawDt);
   }
 
-  // =========================================================================
-  // 9. RENDERING (Matte, Tactile 2.5D Painter's Algorithm)
-  // =========================================================================
   function render() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    ctx.clearRect(0, 0, w, h);
-
+    const now = performance.now();
     const sx = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
     const sy = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+
     ctx.save();
     ctx.translate(sx, sy);
 
-    // 1. Muted Matte Terrain Background
-    ctx.fillStyle = phase === 'night' ? '#2c302a' : '#4a4f3f';
+    // 1. Cyberpunk Deep Navy Terrain & Tactical Grid
+    ctx.fillStyle = phase === 'night' ? '#0d111d' : '#182033';
     ctx.fillRect(-20, -20, w + 40, h + 40);
 
-    // Outer tactical arena boundary platform (matte concrete slab)
+    const gridStep = Math.max(24, 52 * viewScale);
+    ctx.strokeStyle = phase === 'night' ? 'rgba(0, 229, 255, 0.06)' : 'rgba(0, 229, 255, 0.09)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let gx = (viewCenterX % gridStep); gx < w; gx += gridStep) {
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, h);
+    }
+    for (let gy = (viewCenterY % gridStep); gy < h; gy += gridStep) {
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+    }
+    ctx.stroke();
+
+    // Outer tactical arena boundary platform (dark cyberpunk concrete slab)
     const arenaTop = worldToScreen(0, 0);
     ctx.save();
     ctx.translate(arenaTop.x, arenaTop.y);
-    ctx.fillStyle = phase === 'night' ? '#363b33' : '#575c4a';
+    ctx.fillStyle = phase === 'night' ? '#151b2b' : '#212b42';
     ctx.beginPath();
     ctx.ellipse(0, 0, WORLD_W * 0.48 * viewScale, WORLD_H * 0.40 * viewScale, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 4 * viewScale;
-    ctx.strokeStyle = phase === 'night' ? '#252822' : '#3d4034';
+    ctx.lineWidth = 3.5 * viewScale;
+    ctx.strokeStyle = phase === 'night' ? 'rgba(0, 240, 255, 0.55)' : 'rgba(0, 210, 255, 0.42)';
     ctx.stroke();
 
-    // 4-way Asphalt Entry Alleys (동·서·남·북 골목 도로)
-    const roadColor = phase === 'night' ? '#2b2d2c' : '#40423f';
-    const laneLine = phase === 'night' ? 'rgba(235,205,120,0.32)' : 'rgba(245,220,140,0.45)';
+    // 4-way Cyberpunk Neon Entry Alleys (동·서·남·북 골목 도로)
+    const roadColor = phase === 'night' ? '#101420' : '#192030';
+    const laneLine = phase === 'night' ? 'rgba(255, 200, 70, 0.45)' : 'rgba(255, 215, 100, 0.55)';
+    const edgeCyan = phase === 'night' ? 'rgba(0, 240, 255, 0.7)' : 'rgba(0, 220, 255, 0.5)';
+    const edgeMagenta = phase === 'night' ? 'rgba(255, 45, 149, 0.7)' : 'rgba(255, 70, 165, 0.5)';
     const rwH = 92 * viewScale;
     const rwV = 112 * viewScale;
     const halfW = WORLD_W * 0.47 * viewScale;
@@ -1501,6 +1512,32 @@
     ctx.fillStyle = roadColor;
     ctx.fillRect(-halfW, -rwH * 0.5, halfW * 2, rwH);
     ctx.fillRect(-rwV * 0.5, -halfH, rwV, halfH * 2);
+
+    // Neon road edge trims
+    ctx.lineWidth = 2.2 * viewScale;
+    ctx.strokeStyle = edgeCyan;
+    ctx.beginPath();
+    ctx.moveTo(-halfW, -rwH * 0.5);
+    ctx.lineTo(-rwV * 0.5, -rwH * 0.5);
+    ctx.moveTo(rwV * 0.5, -rwH * 0.5);
+    ctx.lineTo(halfW, -rwH * 0.5);
+    ctx.moveTo(-halfW, rwH * 0.5);
+    ctx.lineTo(-rwV * 0.5, rwH * 0.5);
+    ctx.moveTo(rwV * 0.5, rwH * 0.5);
+    ctx.lineTo(halfW, rwH * 0.5);
+    ctx.stroke();
+
+    ctx.strokeStyle = edgeMagenta;
+    ctx.beginPath();
+    ctx.moveTo(-rwV * 0.5, -halfH);
+    ctx.lineTo(-rwV * 0.5, -rwH * 0.5);
+    ctx.moveTo(-rwV * 0.5, rwH * 0.5);
+    ctx.lineTo(-rwV * 0.5, halfH);
+    ctx.moveTo(rwV * 0.5, -halfH);
+    ctx.lineTo(rwV * 0.5, -rwH * 0.5);
+    ctx.moveTo(rwV * 0.5, rwH * 0.5);
+    ctx.lineTo(rwV * 0.5, halfH);
+    ctx.stroke();
 
     // Painted center dashed lines
     ctx.strokeStyle = laneLine;
@@ -1514,34 +1551,68 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Inner defense perimeter ring (matte painted chalk line)
+    // Animated neon approach chevrons on the 4 alley roads
+    const chevPulse = (now * 0.003) % 1;
+    const drawRoadChevrons = (dirX, dirY, startDist, count, spacing, color) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4 * viewScale;
+      for (let i = 0; i < count; i++) {
+        const dist = (startDist - i * spacing) * viewScale;
+        const alpha = 0.2 + 0.55 * (1 - Math.abs(((i / count) - chevPulse + 1) % 1 - 0.5) * 2);
+        ctx.globalAlpha = Math.max(0.12, Math.min(0.8, alpha));
+        const cx = dirX * dist;
+        const cy = dirY * dist;
+        const s = 11 * viewScale;
+        ctx.beginPath();
+        if (dirX !== 0) {
+          const sgn = -dirX;
+          ctx.moveTo(cx - sgn * s * 0.7, cy - s);
+          ctx.lineTo(cx + sgn * s * 0.5, cy);
+          ctx.lineTo(cx - sgn * s * 0.7, cy + s);
+        } else {
+          const sgn = -dirY;
+          ctx.moveTo(cx - s, cy - sgn * s * 0.7);
+          ctx.lineTo(cx, cy + sgn * s * 0.5);
+          ctx.lineTo(cx + s, cy - sgn * s * 0.7);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    drawRoadChevrons(-1, 0, 480, 4, 48, '#00f0ff');
+    drawRoadChevrons(1, 0, 480, 4, 48, '#00f0ff');
+    drawRoadChevrons(0, -1, 240, 3, 38, '#ff2d95');
+    drawRoadChevrons(0, 1, 240, 3, 38, '#ff2d95');
+
+    // Inner defense perimeter ring (neon hologram ring)
     ctx.setLineDash([12 * viewScale, 10 * viewScale]);
     ctx.lineWidth = 2 * viewScale;
-    ctx.strokeStyle = phase === 'night' ? 'rgba(220,210,190,0.16)' : 'rgba(240,234,216,0.22)';
+    ctx.strokeStyle = phase === 'night' ? 'rgba(0, 240, 255, 0.28)' : 'rgba(0, 220, 255, 0.24)';
     ctx.beginPath();
     ctx.ellipse(0, 0, 260 * viewScale, 175 * viewScale, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Terrain matte details (pebbles, tufts, cracks)
+    // Terrain matte details (pebbles, tech vents, cracks)
     TERRAIN_PROPS.forEach(pr => {
       const p = worldToScreen(pr.x, pr.y);
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
       if (pr.type === 'tuft') {
-        ctx.fillStyle = phase === 'night' ? '#2a3326' : '#424d36';
+        ctx.fillStyle = phase === 'night' ? '#172338' : '#24334d';
         ctx.beginPath();
         ctx.ellipse(0, 0, pr.size * 0.9, pr.size * 0.45, pr.rot, 0, Math.PI * 2);
         ctx.fill();
       } else if (pr.type === 'stone') {
-        ctx.fillStyle = phase === 'night' ? '#45473e' : '#6b6d60';
+        ctx.fillStyle = phase === 'night' ? '#242c40' : '#323e57';
         ctx.beginPath();
         ctx.roundRect(-pr.size * 0.5, -pr.size * 0.3, pr.size, pr.size * 0.55, 3);
         ctx.fill();
       } else {
-        ctx.strokeStyle = phase === 'night' ? '#252822' : '#3a3d31';
+        ctx.strokeStyle = phase === 'night' ? 'rgba(0, 229, 255, 0.16)' : 'rgba(0, 229, 255, 0.2)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(-pr.size * 0.5, 0);
@@ -1552,48 +1623,13 @@
       ctx.restore();
     });
 
-    // Corner Shipping Containers & Blinking Warning Beacons
-    const containers = [
-      { x: -340, y: -185, w: 96, h: 42, color: '#8f4f3c' },
-      { x: 340,  y: -185, w: 96, h: 42, color: '#4f6272' },
-      { x: -340, y: 185,  w: 96, h: 42, color: '#4f6272' },
-      { x: 340,  y: 185,  w: 96, h: 42, color: '#9c5234' }
-    ];
-    const blink = Math.sin(performance.now() * 0.006) > 0;
-    containers.forEach(c => {
-      const cp = worldToScreen(c.x, c.y);
-      ctx.save();
-      ctx.translate(cp.x, cp.y);
-      ctx.scale(viewScale, viewScale);
-      // Drop shadow
-      ctx.fillStyle = 'rgba(18,20,16,0.38)';
-      ctx.beginPath();
-      ctx.roundRect(-c.w * 0.5 + 6, -c.h * 0.5 + 10, c.w, c.h, 4);
-      ctx.fill();
-      // Body
-      ctx.fillStyle = c.color;
-      ctx.strokeStyle = '#222420';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.roundRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h, 4);
-      ctx.fill();
-      ctx.stroke();
-      // Corrugated ribs
-      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-      ctx.lineWidth = 2;
-      for (let rx = -c.w * 0.5 + 14; rx < c.w * 0.5 - 8; rx += 14) {
-        ctx.beginPath();
-        ctx.moveTo(rx, -c.h * 0.42);
-        ctx.lineTo(rx, c.h * 0.42);
-        ctx.stroke();
-      }
-      // Blinking hazard light
-      ctx.fillStyle = blink ? '#f29e4c' : '#6b4726';
-      ctx.beginPath();
-      ctx.arc(0, -c.h * 0.5, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
+    // Animated Power Conduits connecting central base to 4 turret pads
+    drawCyberConduits(now);
+
+    // Rich Cyberpunk Alleyway Districts, Neon Signs, Barricades & Streetlamps
+    drawCyberDistrict(now);
+    drawRoadBarricades(now);
+    drawStreetLamps(now);
 
     // Ground splatter decals
     groundDecals.forEach(d => {
@@ -1675,6 +1711,327 @@
     });
 
     ctx.restore();
+  }
+
+  function drawCyberConduits(now) {
+    const baseP = worldToScreen(0, 0);
+    TURRET_SLOTS.forEach((slot, idx) => {
+      const sp = worldToScreen(slot.x, slot.y);
+      const active = !!state.turrets[idx];
+      ctx.save();
+      // Cable trench
+      ctx.strokeStyle = '#0c101a';
+      ctx.lineWidth = 5 * viewScale;
+      ctx.beginPath();
+      ctx.moveTo(baseP.x, baseP.y);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+
+      // Inner neon conduit
+      ctx.strokeStyle = active ? 'rgba(0, 240, 255, 0.55)' : 'rgba(90, 115, 145, 0.28)';
+      ctx.lineWidth = 2 * viewScale;
+      ctx.beginPath();
+      ctx.moveTo(baseP.x, baseP.y);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+
+      // Animated energy pulse node flowing from base to turret
+      if (active) {
+        const t = ((now * 0.00075) + idx * 0.25) % 1;
+        const px = baseP.x + (sp.x - baseP.x) * t;
+        const py = baseP.y + (sp.y - baseP.y) * t;
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.32)';
+        ctx.beginPath();
+        ctx.arc(px, py, 6 * viewScale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#9ef7ff';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5 * viewScale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawCyberDistrict(now) {
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
+    const flicker = Math.sin(now * 0.037) * Math.sin(now * 0.013) > -0.78 ? 1 : 0.22;
+    const districts = [
+      { x: -355, y: -195, w: 124, h: 58, wall: '#20283b', roof: '#2b354d', neon: '#00f0ff', subNeon: '#ff2d95', sign: '고철·24시', flip: 1,  flicker: false },
+      { x: 355,  y: -195, w: 124, h: 58, wall: '#282038', roof: '#362b4a', neon: '#ff2d95', subNeon: '#00f0ff', sign: '네온·수리', flip: -1, flicker: true  },
+      { x: -355, y: 195,  w: 124, h: 58, wall: '#262136', roof: '#342c47', neon: '#ff2d95', subNeon: '#f5b841', sign: '사이버·바', flip: 1,  flicker: false },
+      { x: 355,  y: 195,  w: 124, h: 58, wall: '#1f293a', roof: '#2a374d', neon: '#00f0ff', subNeon: '#f5b841', sign: '위험·구역', flip: -1, flicker: false }
+    ];
+
+    districts.forEach(d => {
+      const p = worldToScreen(d.x, d.y);
+      const signAlpha = d.flicker ? flicker : (0.82 + pulse * 0.18);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(viewScale, viewScale);
+
+      // Foundation concrete pad & subtle neon glow bleed
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.55)';
+      ctx.beginPath();
+      ctx.roundRect(-d.w * 0.62, -d.h * 0.62, d.w * 1.24, d.h * 1.28, 8);
+      ctx.fill();
+
+      ctx.strokeStyle = d.neon;
+      ctx.globalAlpha = 0.22 + pulse * 0.14;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Side plasma generator annex
+      const gx = d.flip * (d.w * 0.5 + 16);
+      ctx.fillStyle = '#181e2d';
+      ctx.strokeStyle = '#0c101a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(gx - 18, -16, 36, 34, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Generator cooling coils
+      ctx.fillStyle = d.subNeon;
+      ctx.globalAlpha = 0.6 + pulse * 0.35;
+      ctx.fillRect(gx - 12, -10, 24, 4);
+      ctx.fillRect(gx - 12, -2, 24, 4);
+      ctx.fillRect(gx - 12, 6, 24, 4);
+      ctx.globalAlpha = 1;
+
+      // Cyber drums next to annex
+      [-10, 6].forEach((dy, di) => {
+        const dx = d.flip * (d.w * 0.5 + 42);
+        ctx.fillStyle = '#252c3d';
+        ctx.strokeStyle = '#0e1320';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(dx, dy, 8, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = di === 0 ? d.neon : d.subNeon;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Lower 1st floor cyber-container wall (2.5D extruded)
+      ctx.fillStyle = d.wall;
+      ctx.strokeStyle = '#0b0f1a';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-d.w * 0.5, -d.h * 0.5, d.w, d.h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing shop window slits on lower facade
+      ctx.fillStyle = d.subNeon;
+      ctx.globalAlpha = 0.72;
+      for (let wx = -d.w * 0.38; wx <= d.w * 0.28; wx += 22) {
+        ctx.fillRect(wx, d.h * 0.14, 14, 7);
+      }
+      ctx.globalAlpha = 1;
+
+      // Upper 2nd floor stacked modular roof block
+      ctx.fillStyle = d.roof;
+      ctx.strokeStyle = '#0b0f1a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-d.w * 0.44, -d.h * 0.72, d.w * 0.88, d.h * 0.66, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Roof metal ribs
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.lineWidth = 1.8;
+      for (let rx = -d.w * 0.36; rx < d.w * 0.36; rx += 13) {
+        ctx.beginPath();
+        ctx.moveTo(rx, -d.h * 0.68);
+        ctx.lineTo(rx, -d.h * 0.12);
+        ctx.stroke();
+      }
+
+      // Rooftop AC vent unit + spinning fan cross
+      ctx.fillStyle = '#1b2233';
+      ctx.strokeStyle = '#0c101a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(d.w * 0.16, -d.h * 0.62, 22, 20, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(d.w * 0.16 + 11, -d.h * 0.62 + 10);
+      ctx.rotate(now * 0.004);
+      ctx.strokeStyle = '#6d7c99';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+      ctx.moveTo(0, -6); ctx.lineTo(0, 6);
+      ctx.stroke();
+      ctx.restore();
+
+      // Neon perimeter trim on upper block
+      ctx.fillStyle = d.neon;
+      ctx.globalAlpha = 0.7 + pulse * 0.3;
+      ctx.fillRect(-d.w * 0.42, -d.h * 0.72 + 2, d.w * 0.84, 3);
+      ctx.fillRect(-d.w * 0.48, d.h * 0.5 - 5, d.w * 0.96, 2.5);
+      ctx.globalAlpha = 1;
+
+      // Glowing Korean Cyberpunk Neon Signboard
+      ctx.save();
+      ctx.globalAlpha = signAlpha;
+      ctx.fillStyle = '#0d1220';
+      ctx.strokeStyle = d.neon;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-42, -d.h * 0.66, 68, 22, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '900 11px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = d.neon;
+      ctx.fillText(d.sign, -8, -d.h * 0.66 + 11.5);
+      ctx.restore();
+
+      // Rooftop antenna & blinking holo beacon
+      ctx.strokeStyle = '#73829e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-d.w * 0.34, -d.h * 0.72);
+      ctx.lineTo(-d.w * 0.34, -d.h * 0.72 - 18);
+      ctx.stroke();
+
+      ctx.strokeStyle = d.neon;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.3 + pulse * 0.5;
+      ctx.beginPath();
+      ctx.arc(-d.w * 0.34, -d.h * 0.72 - 18, 5 + pulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = d.neon;
+      ctx.beginPath();
+      ctx.arc(-d.w * 0.34, -d.h * 0.72 - 18, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  function drawRoadBarricades(now) {
+    const blink = Math.sin(now * 0.008) > 0;
+    const barricades = [
+      { x: -300, y: -66, horiz: true,  neon: '#f5b841' },
+      { x: -300, y: 66,  horiz: true,  neon: '#f5b841' },
+      { x: 300,  y: -66, horiz: true,  neon: '#f5b841' },
+      { x: 300,  y: 66,  horiz: true,  neon: '#f5b841' },
+      { x: -78,  y: -215, horiz: false, neon: '#ff2d95' },
+      { x: 78,   y: -215, horiz: false, neon: '#ff2d95' },
+      { x: -78,  y: 215,  horiz: false, neon: '#ff2d95' },
+      { x: 78,   y: 215,  horiz: false, neon: '#ff2d95' }
+    ];
+
+    barricades.forEach(b => {
+      const p = worldToScreen(b.x, b.y);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(viewScale, viewScale);
+
+      const bw = b.horiz ? 42 : 14;
+      const bh = b.horiz ? 14 : 34;
+
+      // Shadow
+      ctx.fillStyle = 'rgba(5, 8, 16, 0.5)';
+      ctx.beginPath();
+      ctx.roundRect(-bw * 0.5 + 3, -bh * 0.5 + 5, bw, bh, 3);
+      ctx.fill();
+
+      // Concrete/steel barrier body
+      ctx.fillStyle = '#2d3548';
+      ctx.strokeStyle = '#0d111c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Hazard warning stripes
+      ctx.fillStyle = '#e3b03d';
+      if (b.horiz) {
+        for (let sx = -bw * 0.36; sx <= bw * 0.25; sx += 11) {
+          ctx.fillRect(sx, -bh * 0.32, 5, bh * 0.64);
+        }
+      } else {
+        for (let sy = -bh * 0.34; sy <= bh * 0.22; sy += 10) {
+          ctx.fillRect(-bw * 0.32, sy, bw * 0.64, 4.5);
+        }
+      }
+
+      // Small blinking hazard LED
+      ctx.fillStyle = blink ? b.neon : '#4a3c2a';
+      ctx.beginPath();
+      ctx.arc(0, -bh * 0.5 - 2, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  function drawStreetLamps(now) {
+    const pulse = 0.85 + 0.15 * Math.sin(now * 0.004);
+    const lamps = [
+      { x: -455, y: -64, color: '#00f0ff', dir: 1  },
+      { x: -455, y: 64,  color: '#00f0ff', dir: -1 },
+      { x: 455,  y: -64, color: '#00f0ff', dir: 1  },
+      { x: 455,  y: 64,  color: '#00f0ff', dir: -1 },
+      { x: -78,  y: -275, color: '#ff2d95', dir: 1  },
+      { x: 78,   y: -275, color: '#ff2d95', dir: -1 },
+      { x: -78,  y: 275,  color: '#ff2d95', dir: 1  },
+      { x: 78,   y: 275,  color: '#ff2d95', dir: -1 }
+    ];
+
+    lamps.forEach(l => {
+      const p = worldToScreen(l.x, l.y);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(viewScale, viewScale);
+
+      // Soft neon light pool on the asphalt
+      const grad = ctx.createRadialGradient(0, 4, 2, 0, 4, 42);
+      grad.addColorStop(0, l.color === '#00f0ff' ? `rgba(0, 240, 255, ${0.24 * pulse})` : `rgba(255, 45, 149, ${0.22 * pulse})`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 42, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lamp base & pole
+      ctx.fillStyle = '#2b3347';
+      ctx.strokeStyle = '#0d111c';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#53607a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -34);
+      ctx.lineTo(l.dir * 10, -37);
+      ctx.stroke();
+
+      // Glowing neon lamp head
+      ctx.fillStyle = l.color;
+      ctx.beginPath();
+      ctx.roundRect(l.dir > 0 ? 4 : -14, -40, 10, 5, 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
   }
 
   function drawBasePlatform() {
