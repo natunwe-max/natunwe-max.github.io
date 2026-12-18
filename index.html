@@ -2079,6 +2079,9 @@
       gameMode = 'story';
       state = storyState;
       applySettingsToRuntime();
+      if (settings.unlockAll || settings.maxAll) {
+        applyCheatOverridesToState(state);
+      }
       resetTransientEntities();
       enterGame();
       showToast(`▶ ${getActiveMap().name} R${state.round}/${ROUNDS_PER_MAP} 이어하기!`);
@@ -2102,6 +2105,9 @@
       gameMode = 'story';
       state = storyState;
       applySettingsToRuntime();
+      if (settings.unlockAll || settings.maxAll) {
+        applyCheatOverridesToState(state);
+      }
       resetTransientEntities();
       try {
         localStorage.removeItem(ENDLESS_SAVE_KEY);
@@ -2138,6 +2144,9 @@
       }
       state.bestEndlessWave = Math.max(state.bestEndlessWave || 0, storyState.bestEndlessWave || 0);
       applySettingsToRuntime();
+      if (settings.unlockAll || settings.maxAll) {
+        applyCheatOverridesToState(state);
+      }
       resetTransientEntities();
       saveState();
       enterGame();
