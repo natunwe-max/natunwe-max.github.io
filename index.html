@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>메카 라쿤: 스크랩 디펜스</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #2b2d26;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #f4f1ea;
+    }
+    .font-title {
+      font-family: 'Jua', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    /* Matte flat tactile buttons (NO gloss/gradients) */
+    .matte-btn {
+      background-color: #464a3e;
+      border: 2px solid #2b2e26;
+      border-bottom-width: 4px;
+      color: #f4f1ea;
+      transition: transform 0.06s ease, border-bottom-width 0.06s ease, background-color 0.12s ease;
+    }
+    .matte-btn:hover:not(:disabled) {
+      background-color: #54594a;
+    }
+    .matte-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .matte-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .matte-btn-amber {
+      background-color: #d97b29;
+      border: 2px solid #7c3f0e;
+      border-bottom-width: 4px;
+      color: #fffaf0;
+    }
+    .matte-btn-amber:hover:not(:disabled) {
+      background-color: #e68837;
+    }
+    .matte-btn-green {
+      background-color: #4e7d47;
+      border: 2px solid #2a4726;
+      border-bottom-width: 4px;
+      color: #f4fff2;
+    }
+    .matte-btn-green:hover:not(:disabled) {
+      background-color: #5c9154;
+    }
+    .matte-panel {
+      background-color: rgba(44, 46, 39, 0.94);
+      border: 2px solid #1f211b;
+      box-shadow: 0 6px 0 rgba(20, 22, 18, 0.45);
+    }
+    /* Custom thin scrollbar for upgrade drawer */
+    .slim-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .slim-scroll::-webkit-scrollbar-track {
+      background: #2b2d26;
+    }
+    .slim-scroll::-webkit-scrollbar-thumb {
+      background: #5a5e50;
+      border-radius: 3px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+  <!-- Main 2.5D Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TOP HUD -->
+  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2.5 sm:p-3">
+    <!-- Left: Chapter/Wave + Phase + Base HP -->
+    <div class="pointer-events-auto flex flex-col gap-1.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="matte-panel flex items-center gap-2 rounded-xl px-3 py-1.5">
+          <span id="phaseBadge" class="inline-flex items-center gap-1 rounded-md bg-[#d9a441] px-2 py-0.5 text-xs font-black text-[#261f0e]">
+            ☀️ 낮 · 정비
+          </span>
+          <span id="waveText" class="font-title text-base sm:text-lg tracking-wide text-[#f4f1ea]">
+            CH 1 · 웨이브 1
+          </span>
+        </div>
+
+        <div class="matte-panel flex items-center gap-3 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold">
+          <div class="flex items-center gap-1 text-[#f2c14e]" title="골드">
+            <span class="inline-block h-3.5 w-3.5 rounded-full bg-[#e3b03d] border-2 border-[#8c6414]"></span>
+            <span id="goldText">120</span>
+          </div>
+          <div class="flex items-center gap-1 text-[#9fb5b8]" title="고철">
+            <span class="inline-block h-3.5 w-3.5 rounded-sm bg-[#8fa4a8] border-2 border-[#475558] rotate-12"></span>
+            <span id="scrapText">30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Base HP Bar -->
+      <div class="matte-panel flex items-center gap-2 rounded-xl px-3 py-1.5 w-60 sm:w-72">
+        <span class="text-xs font-black text-[#e5d5b7] shrink-0">기지 HP</span>
+        <div class="relative h-3.5 flex-1 overflow-hidden rounded-md bg-[#23251f] border border-[#191a16]">
+          <div id="hpBar" class="h-full bg-[#689f54] transition-all duration-150" style="width: 100%;"></div>
+        </div>
+        <span id="hpText" class="text-[11px] font-bold text-[#f4f1ea] shrink-0 tabular-nums">200/200</span>
+      </div>
+    </div>
+
+    <!-- Center: Night Progress / Remaining Enemies -->
+    <div id="nightStatusWrap" class="hidden pointer-events-auto flex items-center gap-2 matte-panel rounded-xl px-4 py-1.5 text-center">
+      <div>
+        <div class="text-[11px] font-bold text-[#c7c2b6]">남은 고철봇</div>
+        <div id="enemyLeftText" class="font-title text-xl leading-none text-[#e87a5d]">0</div>
+      </div>
+      <button id="abortWaveBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#f2a898]" title="현재 전투를 포기하고 낮 정비로 돌아갑니다">
+        🏳️ 전투 포기
+      </button>
+    </div>
+
+    <!-- Right: Utility Controls -->
+    <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+      <button id="fullAutoBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold" title="풀자동 방치형 토글 (단축키: F)">
+        🤖 풀자동 OFF
+      </button>
+      <button id="autoFireBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold" title="자동 사격 토글 (단축키: A)">
+        🎯 자동사격 ON
+      </button>
+      <button id="speedBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold" title="게임 배속">
+        ⏩ 1x
+      </button>
+      <button id="muteBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold" title="소리 켜기/끄기">
+        🔊 음향 ON
+      </button>
+      <button id="resetBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#e8a190]" title="저장 초기화">
+        ↺ 초기화
+      </button>
+    </div>
+
+    <!-- Subtle Controls Hint + Full-Auto Live Status Badge (Inside header flow so it NEVER overlaps!) -->
+    <div class="pointer-events-none flex w-full flex-wrap items-center gap-2 pt-0.5">
+      <div id="hintToast" class="rounded-lg bg-[#252720]/85 px-2.5 py-1 text-[11px] font-medium text-[#cfc9bc]">
+        이동: WASD / 방향키 · 자동사격: A · 풀자동: F
+      </div>
+      <div id="fullAutoBadge" class="hidden rounded-lg bg-[#3a5a40]/95 border border-[#689f54] px-2.5 py-1 text-[11px] font-bold text-[#e9f5db]">
+        🤖 풀자동 진행 중: 대기
+      </div>
+      <div id="weaponTierBadge" class="rounded-lg bg-[#3b372e]/90 border border-[#8c7342] px-2.5 py-1 text-[11px] font-bold text-[#f2c14e]">
+        🔫 Lv.1 리볼버
+      </div>
+    </div>
+  </header>
+
+  <!-- BOTTOM PANEL: Day Upgrade Drawer & Night Start Button -->
+  <section id="bottomBar" class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 flex flex-col items-center p-2 sm:p-3 gap-2">
+    <!-- Floating Day Timer & Start Wave CTA -->
+    <div id="dayActionRow" class="pointer-events-auto flex items-center gap-2">
+      <button id="startWaveBtn" class="matte-btn matte-btn-amber font-title rounded-xl px-5 py-2 text-base sm:text-lg tracking-wide shadow-md">
+        🌙 밤 시작 (웨이브 1)
+      </button>
+    </div>
+
+    <!-- Compact Upgrade & Turret Strip -->
+    <div id="prepPanel" class="pointer-events-auto matte-panel w-full max-w-5xl rounded-2xl p-2 sm:p-2.5">
+      <div class="flex items-center justify-between gap-2 mb-1.5 px-1">
+        <div class="flex items-center gap-2">
+          <button id="tabWeapon" class="matte-btn matte-btn-green rounded-lg px-2.5 py-1 text-xs font-bold">
+            🤖 메카 무장
+          </button>
+          <button id="tabTurret" class="matte-btn rounded-lg px-2.5 py-1 text-xs font-bold">
+            🏗️ 방어 포탑 (슬롯 4)
+          </button>
+          <button id="tabBase" class="matte-btn rounded-lg px-2.5 py-1 text-xs font-bold">
+            🛡️ 기지 정비
+          </button>
+        </div>
+        <span class="hidden sm:inline text-[11px] text-[#b8b3a5]">낮에는 자유롭게 업그레이드 · 포탑은 기지 주변 4개 슬롯에 자동 배치</span>
+      </div>
+
+      <!-- Tab Contents -->
+      <div id="upgradeList" class="slim-scroll flex gap-2 overflow-x-auto pb-1"></div>
+    </div>
+  </section>
+
+  <!-- ROGUELIKE SKILL CHOICE MODAL (After Wave Clear) -->
+  <div id="skillModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
+    <div class="matte-panel animate-pop w-full max-w-2xl rounded-2xl p-5 sm:p-6 text-center">
+      <div class="inline-block rounded-md bg-[#4e7d47] px-2.5 py-0.5 text-xs font-black text-[#eefce9] mb-2">
+        웨이브 클리어 보상
+      </div>
+      <h2 class="font-title text-2xl sm:text-3xl text-[#f4f1ea] mb-1">특수 스킬을 1개 선택하세요</h2>
+      <p id="waveRewardText" class="text-xs sm:text-sm text-[#c7c2b6] mb-5">보상 획득!</p>
+
+      <div id="skillCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameOverModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+    <div class="matte-panel animate-pop w-full max-w-md rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-2">💥🦝</div>
+      <h2 class="font-title text-3xl text-[#e87a5d] mb-2">기지 함락!</h2>
+      <p id="gameOverSummary" class="text-sm text-[#d4cfc3] mb-5"></p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="retryWaveBtn" class="matte-btn matte-btn-amber font-title rounded-xl px-5 py-2.5 text-base">
+          현재 웨이브 재도전
+        </button>
+        <button id="newGameBtn" class="matte-btn font-title rounded-xl px-5 py-2.5 text-base">
+          처음부터 시작
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toastMsg" class="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-xl bg-[#252720]/95 border border-[#4a4e42] px-4 py-2 text-xs sm:text-sm font-bold text-[#f2c14e] opacity-0 transition-opacity duration-200"></div>
+
+  <!-- RESET CONFIRM MODAL (no browser confirm/alert) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
+    <div class="matte-panel animate-pop w-full max-w-sm rounded-2xl p-5 text-center">
+      <h3 class="font-title text-xl text-[#f4f1ea] mb-2">저장 데이터를 초기화할까요?</h3>
+      <p class="text-xs text-[#c7c2b6] mb-4">모든 웨이브 진행도, 골드, 업그레이드, 포탑이 처음 상태로 돌아갑니다.</p>
+      <div class="flex justify-center gap-2">
+        <button id="confirmResetBtn" class="matte-btn matte-btn-amber rounded-lg px-4 py-2 text-xs font-bold">초기화</button>
+        <button id="cancelResetBtn" class="matte-btn rounded-lg px-4 py-2 text-xs font-bold">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABORT WAVE CONFIRM MODAL -->
+  <div id="abortModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
+    <div class="matte-panel animate-pop w-full max-w-sm rounded-2xl p-5 text-center">
+      <h3 class="font-title text-xl text-[#f4f1ea] mb-2">전투를 포기할까요?</h3>
+      <p class="text-xs text-[#c7c2b6] mb-4">현재 웨이브를 중단하고 낮(정비) 단계로 돌아갑니다. 기지 HP가 회복되며, 지금까지 획득한 골드/고철은 유지됩니다.</p>
+      <div class="flex justify-center gap-2">
+        <button id="confirmAbortBtn" class="matte-btn matte-btn-amber rounded-lg px-4 py-2 text-xs font-bold">전투 포기</button>
+        <button id="cancelAbortBtn" class="matte-btn rounded-lg px-4 py-2 text-xs font-bold">계속 싸우기</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. AUDIO ENGINE (Web Audio API - Matte/Crisp Procedural SFX)
+  // =========================================================================
+  const Sound = (() => {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function setMuted(val) {
+      muted = !!val;
+    }
+    function isMuted() {
+      return muted;
+    }
+
+    function playShoot(pitchMult = 1) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340 * pitchMult, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    }
+
+    function playHit(isCrit = false) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(isCrit ? 620 : 210, now);
+      osc.frequency.exponentialRampToValueAtTime(isCrit ? 260 : 80, now + 0.04);
+      gain.gain.setValueAtTime(isCrit ? 0.055 : 0.03, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    function playExplosion() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(32, now + 0.18);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+    }
+
+    function playCoin() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.setValueAtTime(1040, now + 0.045);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    function playUpgrade() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.setValueAtTime(560, now + 0.05);
+      osc.frequency.setValueAtTime(720, now + 0.1);
+      gain.gain.setValueAtTime(0.075, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    function playHorn() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.35);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    }
+
+    return { setMuted, isMuted, playShoot, playHit, playExplosion, playCoin, playUpgrade, playHorn };
+  })();
+
+  // =========================================================================
+  // 2. CANVAS & WORLD SETUP (2.5D Oblique / Isometric Perspective)
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Logical arena coordinates centered at (0,0)
+  // World spans x: [-480, 480], y: [-290, 290] in ground plane.
+  // Projected with subtle oblique squash (y * 0.72) for 2.5D feel.
+  const WORLD_W = 920;
+  const WORLD_H = 540;
+  const BASE_RADIUS = 56;
+  const MAX_ACTIVE_ENEMIES = 160; // Scaled up for up-to-1000-bot horde waves
+  const BASE_SPEED_FACTOR = 0.65; // Slightly slower baseline so 1x~5x feel comfortable
+  const TURRET_SLOTS = [
+    { x: -165, y: -95, label: '북서 포탑' },
+    { x: 165,  y: -95, label: '북동 포탑' },
+    { x: -165, y: 95,  label: '남서 포탑' },
+    { x: 165,  y: 95,  label: '남동 포탑' }
+  ];
+  // Weapon Evolution Tiers (Final: Twin Minigun)
+  const WEAPON_TIERS = [
+    { name: '리볼버',     icon: '🔫', cost: 0,    dmgMult: 1.0,  rateMult: 0.9,  shots: 1, spread: 0.08, pitch: 0.9,  desc: '기본 한 발 사격' },
+    { name: '기관단총',   icon: '🔫', cost: 160,  dmgMult: 0.95, rateMult: 1.45, shots: 1, spread: 0.11, pitch: 1.25, desc: '빠른 연사 속도' },
+    { name: '돌격소총',   icon: '🎯', cost: 380,  dmgMult: 1.25, rateMult: 1.55, shots: 2, spread: 0.10, pitch: 1.05, desc: '안정적인 2점사' },
+    { name: '샷건',       icon: '💥', cost: 780,  dmgMult: 1.15, rateMult: 1.05, shots: 4, spread: 0.24, pitch: 0.72, desc: '근거리 4발 산탄' },
+    { name: '경기관총',   icon: '🛡️', cost: 1250, dmgMult: 1.30, rateMult: 1.95, shots: 2, spread: 0.12, pitch: 1.15, desc: '묵직한 지속 제압 사격' },
+    { name: '미니건',     icon: '🔥', cost: 1950, dmgMult: 1.40, rateMult: 2.65, shots: 2, spread: 0.16, pitch: 1.4,  desc: '회전 총열 폭풍 탄막' },
+    { name: '양손 미니건', icon: '☠️', cost: 3200, dmgMult: 1.55, rateMult: 3.15, shots: 4, spread: 0.20, pitch: 1.52, desc: '최종 병기 · 양팔 쌍열 탄막' }
+  ];
+
+  // Static terrain props for matte tactile density (pebbles, cracks, grass tufts, concrete pads)
+  const TERRAIN_PROPS = [];
+  function generateTerrainProps() {
+    TERRAIN_PROPS.length = 0;
+    const rng = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(4213);
+    for (let i = 0; i < 64; i++) {
+      const x = (rng() - 0.5) * (WORLD_W + 140);
+      const y = (rng() - 0.5) * (WORLD_H + 100);
+      if (Math.hypot(x, y) < 155) continue;
+      TERRAIN_PROPS.push({
+        type: rng() > 0.45 ? 'tuft' : (rng() > 0.5 ? 'stone' : 'crack'),
+        x, y,
+        size: 5 + rng() * 10,
+        rot: rng() * Math.PI * 2,
+        tone: rng()
+      });
+    }
+  }
+  generateTerrainProps();
+
+  let viewScale = 1;
+  let viewCenterX = 0;
+  let viewCenterY = 0;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Reserve space for top HUD and bottom prep bar
+    const availW = w - 24;
+    const availH = h - 190;
+    viewScale = Math.max(0.55, Math.min(availW / WORLD_W, availH / (WORLD_H * 0.85), 1.35));
+    viewCenterX = w * 0.5;
+    viewCenterY = h * 0.46;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function worldToScreen(wx, wy) {
+    return {
+      x: viewCenterX + wx * viewScale,
+      y: viewCenterY + wy * 0.78 * viewScale
+    };
+  }
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - viewCenterX) / viewScale,
+      y: (sy - viewCenterY) / (0.78 * viewScale)
+    };
+  }
+
+  // =========================================================================
+  // 3. GAME STATE & BALANCED SCALING (LocalStorage Persistable)
+  // =========================================================================
+  const SAVE_KEY = 'duck_defense_25d_save_v1';
+
+  const DEFAULT_STATE = () => ({
+    wave: 1,
+    gold: 130,
+    scrap: 35,
+    baseHp: 220,
+    baseMaxHp: 220,
+    // Weapon upgrades (smooth exponential scaling so they never max out in 2 minutes)
+    weaponTier: 0, // 0: 리볼버 -> 1: 기관단총 -> 2: 돌격소총 -> 3: 샷건 -> 4: 미니건(최종)
+    dmgLv: 1,
+    rateLv: 1,
+    multiLv: 1,
+    pierceLv: 1,
+    critLv: 1,
+    baseLv: 1,
+    // Roguelike cumulative bonuses from wave clear cards
+    bonusDmgMult: 1,
+    bonusRateMult: 1,
+    bonusTurretMult: 1,
+    bonusCritChance: 0,
+    bonusPierce: 0,
+    explosiveRounds: 0, // level of splash on duck bullets
+    // 4 turret slots: null or { type: 'mg'|'emp'|'mortar', level: 1 }
+    turrets: [
+      { type: 'mg', level: 1 }, // Start with 1 friendly MG turret so base feels alive
+      null,
+      null,
+      null
+    ],
+    autoFire: true,
+    fullAuto: false,
+    bestWave: 1,
+    totalKills: 0
+  });
+
+  let state = DEFAULT_STATE();
+
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.wave === 'number') {
+        state = Object.assign(DEFAULT_STATE(), parsed);
+        if (!Array.isArray(state.turrets) || state.turrets.length !== 4) {
+          state.turrets = [null, null, null, null];
+        }
+      }
+    } catch (e) {}
+  }
+  loadState();
+
+  function getWeaponTier() {
+    const idx = Math.max(0, Math.min(WEAPON_TIERS.length - 1, state.weaponTier || 0));
+    return WEAPON_TIERS[idx];
+  }
+
+  // Derived stats
+  function getChapter(w = state.wave) {
+    return Math.floor((w - 1) / 3) + 1;
+  }
+  function getDuckDamage() {
+    const wt = getWeaponTier();
+    return Math.round((14 + (state.dmgLv - 1) * 7 + Math.pow(state.dmgLv - 1, 1.35) * 2.2) * state.bonusDmgMult * wt.dmgMult);
+  }
+  function getDuckFireRate() {
+    const wt = getWeaponTier();
+    // shots per second
+    return (3.1 + (state.rateLv - 1) * 0.42) * state.bonusRateMult * wt.rateMult;
+  }
+  function getDuckMultishot() {
+    const wt = getWeaponTier();
+    return Math.min(8, Math.max(wt.shots, state.multiLv + wt.shots - 1));
+  }
+  function getDuckPierce() {
+    return (state.pierceLv - 1) + state.bonusPierce;
+  }
+  function getCritChance() {
+    return Math.min(0.75, 0.06 + (state.critLv - 1) * 0.05 + state.bonusCritChance);
+  }
+
+  // Smooth exponential upgrade cost curves
+  const upgradeCost = {
+    dmg:    () => Math.round(35 * Math.pow(1.42, state.dmgLv - 1)),
+    rate:   () => Math.round(45 * Math.pow(1.48, state.rateLv - 1)),
+    multi:  () => Math.round(140 * Math.pow(2.15, state.multiLv - 1)),
+    pierce: () => Math.round(110 * Math.pow(1.9, state.pierceLv - 1)),
+    crit:   () => Math.round(70 * Math.pow(1.55, state.critLv - 1)),
+    baseHp: () => Math.round(65 * Math.pow(1.45, state.baseLv - 1)),
+    repair: () => Math.max(15, Math.round((state.baseMaxHp - state.baseHp) * 0.35)),
+    buildTurret: (type) => type === 'mg' ? 20 : (type === 'emp' ? 30 : 40), // Scrap
+    upgTurret: (lv) => Math.round(18 * Math.pow(1.55, lv - 1)) // Scrap
+  };
+
+  // Runtime state
+  let phase = 'day'; // 'day' | 'night' | 'gameover'
+  let activeTab = 'weapon'; // 'weapon' | 'turret' | 'base'
+  let autoFire = state.autoFire !== false;
+  let fullAuto = !!state.fullAuto;
+  if (fullAuto) autoFire = true;
+  let speedMult = 1;
+  let nightTime = 0;
+
+  // Full-Auto (Idle) controller state
+  let fullAutoTimer = 0;
+  let fullAutoStage = 'idle'; // 'idle' | 'skill' | 'prep' | 'nextWave'
+  let autoSkillCountdown = 0;
+  let autoSkillTargetIdx = -1;
+  let autoSkillCardsRef = [];
+  let autoSkillButtonsRef = [];
+  let fullAutoStatusText = '대기 중';
+
+  // Wave spawn queue
+  let spawnQueue = [];
+  let spawnTimer = 0;
+  let waveTotalEnemies = 0;
+  let waveKilled = 0;
+
+  // Entities
+  const duck = {
+    x: 0,
+    y: 42,
+    aimAngle: 0,
+    fireCooldown: 0,
+    recoil: 0,
+    muzzleFlash: 0,
+    waddlePhase: 0
+  };
+  let enemies = [];
+  let bullets = [];
+  let particles = [];
+  let floatTexts = [];
+  let groundDecals = [];
+  let turretTimers = [0, 0, 0, 0];
+  let screenShake = 0;
+
+  // Input state
+  const keys = {};
+  const pointer = { down: false, worldX: 0, worldY: 0 };
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === 'a' && !e.repeat) {
+      autoFire = !autoFire;
+      if (!autoFire && fullAuto) {
+        fullAuto = false;
+        clearFullAutoTimers();
+      }
+      state.autoFire = autoFire;
+      state.fullAuto = fullAuto;
+      saveState();
+      updateUI();
+    } else if (k === 'f' && !e.repeat) {
+      toggleFullAuto();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+  });
+
+  function updatePointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const wPos = screenToWorld(clientX - rect.left, clientY - rect.top);
+    pointer.worldX = wPos.x;
+    pointer.worldY = wPos.y;
+  }
+  canvas.addEventListener('mousedown', (e) => { pointer.down = true; updatePointer(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { pointer.down = false; });
+  canvas.addEventListener('mousemove', (e) => { updatePointer(e.clientX, e.clientY); });
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches[0]) { pointer.down = true; updatePointer(e.touches[0].clientX, e.touches[0].clientY); }
+  }, { passive: true });
+  window.addEventListener('touchend', () => { pointer.down = false; });
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  // Wave & Enemy Builders
+  function buildWaveQueue(wave) {
+    const q = [];
+    // Gentle onboarding in early waves, then ramps steeply up to a 1,000-bot horde
+    let total;
+    if (wave === 1) total = 18;
+    else if (wave === 2) total = 32;
+    else if (wave === 3) total = 54;
+    else total = Math.min(1000, 40 + wave * 22 + Math.floor(Math.pow(Math.max(0, wave - 4), 1.9) * 6));
+    for (let i = 0; i < total; i++) {
+      if (wave >= 3 && i % 8 === 7) q.push('tank');
+      else if (wave >= 2 && i % 4 === 3) q.push('fast');
+      else q.push('normal');
+    }
+    if (wave % 3 === 0) q.push('boss');
+    return { q };
+  }
+
+  function spawnEnemy(type) {
+    const angle = Math.random() * Math.PI * 2;
+    const distX = WORLD_W * 0.52;
+    const distY = WORLD_H * 0.48;
+    const x = Math.cos(angle) * distX;
+    const y = Math.sin(angle) * distY;
+    const scale = state.wave === 1 ? 0.72 : (state.wave === 2 ? 0.9 : (1 + (state.wave - 2) * 0.22));
+
+    const defs = {
+      normal: { r: 14, hp: 24, speed: 46, dmg: 6, gold: 9, scrap: 2, color: '#6b8c5a', dark: '#4d6940' },
+      fast:   { r: 12, hp: 18, speed: 78, dmg: 5, gold: 10, scrap: 2, color: '#a89f54', dark: '#7d763a' },
+      tank:   { r: 18, hp: 72, speed: 34, dmg: 14, gold: 18, scrap: 5, color: '#5c6e78', dark: '#3e4c54' },
+      boss:   { r: 28, hp: 340, speed: 30, dmg: 24, gold: 90, scrap: 25, color: '#9c4343', dark: '#6e2c2c' }
+    };
+    const d = defs[type] || defs.normal;
+    const maxHp = Math.round(d.hp * scale);
+
+    enemies.push({
+      type, x, y, r: d.r,
+      hp: maxHp, maxHp,
+      speed: d.speed,
+      dmg: Math.round(d.dmg * (1 + (state.wave - 1) * 0.08)),
+      gold: d.gold, scrap: d.scrap,
+      color: d.color, dark: d.dark,
+      kbX: 0, kbY: 0, hitFlash: 0, slowTimer: 0,
+      wobble: Math.random() * Math.PI * 2,
+      atkCooldown: 0.4,
+      dead: false
+    });
+  }
+
+  function spawnParticles(x, y, color, count = 8, speed = 90) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = speed * (0.35 + Math.random() * 0.75);
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        size: 4 + Math.random() * 4,
+        color,
+        life: 0.25 + Math.random() * 0.22,
+        maxLife: 0.47
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = '#f7f3eb', size = 14) {
+    floatTexts.push({
+      x, y,
+      vy: -38 - Math.random() * 18,
+      text,
+      color,
+      size,
+      life: 0.65,
+      maxLife: 0.65
+    });
+  }
+
+  // =========================================================================
+  // 5. ROGUELIKE SKILL CARDS (After Each Night Clear)
+  // =========================================================================
+  const SKILL_POOL = [
+    {
+      id: 'rate_up',
+      icon: '⚡',
+      title: '과부하 코어',
+      desc: '메카 라쿤 연사력 +25%',
+      tag: '공격',
+      apply: () => { state.bonusRateMult *= 1.25; }
+    },
+    {
+      id: 'dmg_up',
+      icon: '🔥',
+      title: '합금 철갑탄',
+      desc: '메카 라쿤 공격력 +30%',
+      tag: '공격',
+      apply: () => { state.bonusDmgMult *= 1.30; }
+    },
+    {
+      id: 'pierce_up',
+      icon: '🏹',
+      title: '관통 레일',
+      desc: '탄환이 고철봇 1기를 더 관통',
+      tag: '특수',
+      apply: () => { state.bonusPierce += 1; }
+    },
+    {
+      id: 'crit_up',
+      icon: '🎯',
+      title: '매의 눈',
+      desc: '치명타 확률 +15%',
+      tag: '치명',
+      apply: () => { state.bonusCritChance += 0.15; }
+    },
+    {
+      id: 'turret_up',
+      icon: '🏗️',
+      title: '포탑 과부하',
+      desc: '모든 포탑 공격력 +30%',
+      tag: '포탑',
+      apply: () => { state.bonusTurretMult *= 1.30; }
+    },
+    {
+      id: 'explosive',
+      icon: '💥',
+      title: '폭발 탄환',
+      desc: '명중 시 주변에 범위 폭발 피해',
+      tag: '빌드',
+      apply: () => { state.explosiveRounds += 1; }
+    },
+    {
+      id: 'repair_up',
+      icon: '🛠️',
+      title: '긴급 보수',
+      desc: '기지 HP +35% 회복 및 고철 +25',
+      tag: '생존',
+      apply: () => {
+        state.baseHp = Math.min(state.baseMaxHp, state.baseHp + Math.round(state.baseMaxHp * 0.35));
+        state.scrap += 25;
+      }
+    },
+    {
+      id: 'bonus_gold',
+      icon: '🪙',
+      title: '전리품 약탈',
+      desc: '골드 +90, 고철 +20 즉시 획득',
+      tag: '경제',
+      apply: () => { state.gold += 90; state.scrap += 20; }
+    }
+  ];
+
+  function openSkillModal(goldReward, scrapReward) {
+    const modal = document.getElementById('skillModal');
+    const container = document.getElementById('skillCardsContainer');
+    const rewardText = document.getElementById('waveRewardText');
+    rewardText.textContent = `웨이브 보상: 골드 +${goldReward}, 고철 +${scrapReward}`;
+
+    // Pick 3 unique random cards
+    const shuffled = [...SKILL_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+    container.innerHTML = '';
+    autoSkillCardsRef = shuffled;
+    autoSkillButtonsRef = [];
+
+    shuffled.forEach((card, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'matte-btn flex flex-col items-center rounded-xl p-4 text-center hover:border-[#d9a441] transition-all';
+      btn.innerHTML = `
+        <span class="rounded bg-[#2b2e26] px-2 py-0.5 text-[10px] font-bold text-[#d9a441] mb-2">${card.tag}</span>
+        <div class="text-3xl mb-2">${card.icon}</div>
+        <div class="font-title text-lg text-[#f4f1ea] mb-1">${card.title}</div>
+        <div class="text-xs text-[#c7c2b6] leading-snug">${card.desc}</div>
+      `;
+      btn.addEventListener('click', () => {
+        chooseSkillCard(idx);
+      });
+      container.appendChild(btn);
+      autoSkillButtonsRef.push(btn);
+    });
+
+    modal.classList.remove('hidden');
+
+    // If Full-Auto is enabled, pick the best card after a short countdown
+    if (fullAuto) {
+      prepareAutoSkillPick();
+    }
+  }
+
+  // Priority ranking for Full-Auto roguelike skill selection
+  const SKILL_PRIORITY = {
+    explosive: 100,
+    rate_up: 90,
+    dmg_up: 85,
+    pierce_up: 80,
+    turret_up: 75,
+    crit_up: 70,
+    repair_up: 60,
+    bonus_gold: 50
+  };
+
+  function chooseSkillCard(idx) {
+    const card = autoSkillCardsRef[idx];
+    if (!card) return;
+    const modal = document.getElementById('skillModal');
+    card.apply();
+    Sound.playUpgrade();
+    modal.classList.add('hidden');
+    autoSkillCardsRef = [];
+    autoSkillButtonsRef = [];
+    autoSkillTargetIdx = -1;
+    autoSkillCountdown = 0;
+
+    showToast(`✨ [${card.title}] 적용됨!`);
+    saveState();
+    updateUI();
+    renderUpgradeList();
+
+    if (fullAuto && phase === 'day') {
+      fullAutoStage = 'prep';
+      fullAutoTimer = 0.55;
+      fullAutoStatusText = '정비 중';
+      updateFullAutoBadge();
+    }
+  }
+
+  function prepareAutoSkillPick() {
+    if (!autoSkillCardsRef.length) return;
+    let bestIdx = 0;
+    let bestScore = -1;
+    autoSkillCardsRef.forEach((c, i) => {
+      // Prioritize repair if HP is low
+      let score = SKILL_PRIORITY[c.id] || 40;
+      if (c.id === 'repair_up' && state.baseHp / state.baseMaxHp < 0.65) score = 110;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = i;
+      }
+    });
+    autoSkillTargetIdx = bestIdx;
+    autoSkillCountdown = 1.25;
+    fullAutoStage = 'skill';
+    fullAutoStatusText = `카드 선택 대기 (${autoSkillCardsRef[bestIdx].title})`;
+
+    autoSkillButtonsRef.forEach((b, i) => {
+      if (i === bestIdx) {
+        b.style.borderColor = '#689f54';
+        b.style.backgroundColor = '#3f5738';
+        b.style.transform = 'scale(1.03)';
+      } else {
+        b.style.opacity = '0.65';
+      }
+    });
+    updateFullAutoBadge();
+  }
+
+  function clearFullAutoTimers() {
+    fullAutoStage = 'idle';
+    fullAutoTimer = 0;
+    autoSkillCountdown = 0;
+    autoSkillTargetIdx = -1;
+    fullAutoStatusText = '대기 중';
+    autoSkillButtonsRef.forEach(b => {
+      b.style.borderColor = '';
+      b.style.backgroundColor = '';
+      b.style.transform = '';
+      b.style.opacity = '';
+    });
+    updateFullAutoBadge();
+  }
+
+  function toggleFullAuto() {
+    fullAuto = !fullAuto;
+    if (fullAuto) {
+      autoFire = true;
+      showToast('🤖 풀자동 방치형 ON (정비·스킬·웨이브 자동 진행)');
+      const skillModalOpen = !document.getElementById('skillModal').classList.contains('hidden');
+      if (skillModalOpen && autoSkillCardsRef.length > 0) {
+        prepareAutoSkillPick();
+      } else if (phase === 'day') {
+        fullAutoStage = 'prep';
+        fullAutoTimer = 0.5;
+        fullAutoStatusText = '정비 중';
+      } else {
+        fullAutoStatusText = '전투 자동 진행 중';
+      }
+    } else {
+      clearFullAutoTimers();
+      showToast('✋ 풀자동 OFF');
+    }
+    state.autoFire = autoFire;
+    state.fullAuto = fullAuto;
+    saveState();
+    updateUI();
+  }
+
+  function runOneAutoPrepAction() {
+    // 1. Repair base if HP < 75%
+    if (state.baseHp / state.baseMaxHp < 0.75) {
+      const cRepair = upgradeCost.repair();
+      if (state.gold >= cRepair) {
+        state.gold -= cRepair;
+        state.baseHp = state.baseMaxHp;
+        Sound.playUpgrade();
+        showToast('🤖 자동 수리 완료');
+        return true;
+      }
+    }
+
+    // 2. Build empty turret slot if enough scrap
+    const emptyIdx = state.turrets.findIndex(t => t === null);
+    if (emptyIdx !== -1) {
+      const desiredType = emptyIdx === 1 ? 'emp' : (emptyIdx === 2 ? 'mortar' : 'mg');
+      const cost = upgradeCost.buildTurret(desiredType);
+      if (state.scrap >= cost) {
+        state.scrap -= cost;
+        state.turrets[emptyIdx] = { type: desiredType, level: 1 };
+        Sound.playUpgrade();
+        showToast(`🤖 ${TURRET_SLOTS[emptyIdx].label} 자동 건설!`);
+        return true;
+      }
+    } else {
+      // Upgrade lowest level turret
+      let lowIdx = -1;
+      let lowLv = Infinity;
+      state.turrets.forEach((t, i) => {
+        if (t && t.level < lowLv) {
+          lowLv = t.level;
+          lowIdx = i;
+        }
+      });
+      if (lowIdx !== -1) {
+        const tCost = upgradeCost.upgTurret(lowLv);
+        if (state.scrap >= tCost) {
+          state.scrap -= tCost;
+          state.turrets[lowIdx].level++;
+          Sound.playUpgrade();
+          spawnTimer = Math.max(0.045, (state.wave === 1 ? 0.95 : 0.68) - state.wave * 0.04) * (0.7 + Math.random() * 0.5);
+        }
+      }
+    }
+
+    // 3. Buy Duck weapon / Base upgrades in balanced priority (pick cheapest high-value)
+    const candidates = [
+      { key: 'dmg', cost: upgradeCost.dmg(), weight: 1.0, buy: () => { state.dmgLv++; } },
+      { key: 'rate', cost: upgradeCost.rate(), weight: 1.05, buy: () => { state.rateLv++; } },
+      { key: 'crit', cost: upgradeCost.crit(), weight: 1.25, buy: () => { state.critLv++; } },
+      { key: 'pierce', cost: upgradeCost.pierce(), weight: 1.35, buy: () => { state.pierceLv++; } },
+      { key: 'baseHp', cost: upgradeCost.baseHp(), weight: 1.4, buy: () => { state.baseLv++; state.baseMaxHp += 70; state.baseHp += 70; } }
+    ];
+    if ((state.weaponTier || 0) < WEAPON_TIERS.length - 1) {
+      const nextW = WEAPON_TIERS[(state.weaponTier || 0) + 1];
+      candidates.push({
+        key: 'weaponTier',
+        cost: nextW.cost,
+        weight: 0.92, // Prioritize evolving toward Minigun
+        buy: () => {
+          state.weaponTier = (state.weaponTier || 0) + 1;
+          showToast(`🔥 총기 진화! [${nextW.name}] 장착!`);
+        }
+      });
+    }
+    if (state.multiLv < 6) {
+      candidates.push({ key: 'multi', cost: upgradeCost.multi(), weight: 1.15, buy: () => { state.multiLv++; } });
+    }
+
+    candidates.sort((a, b) => (a.cost * a.weight) - (b.cost * b.weight));
+    const best = candidates[0];
+    if (best && state.gold >= best.cost) {
+      state.gold -= best.cost;
+      best.buy();
+      Sound.playUpgrade();
+      return true;
+    }
+
+    return false;
+  }
+
+  function updateFullAuto(rawDt) {
+    if (!fullAuto) return;
+    const skillModalOpen = !document.getElementById('skillModal').classList.contains('hidden');
+
+    if (skillModalOpen) {
+      if (fullAutoStage !== 'skill') prepareAutoSkillPick();
+      autoSkillCountdown -= rawDt;
+      if (autoSkillTargetIdx >= 0 && autoSkillCardsRef[autoSkillTargetIdx]) {
+        const left = Math.max(0, autoSkillCountdown).toFixed(1);
+        fullAutoStatusText = `카드 자동 선택 대기 (${left}초)`;
+      }
+      updateFullAutoBadge();
+      if (autoSkillCountdown <= 0 && autoSkillTargetIdx >= 0) {
+        chooseSkillCard(autoSkillTargetIdx);
+      }
+      return;
+    }
+
+    if (phase === 'night') {
+      fullAutoStatusText = `전투 자동 진행 중 · 웨이브 ${state.wave}`;
+      updateFullAutoBadge();
+      return;
+    }
+
+    if (phase === 'day') {
+      if (fullAutoStage === 'idle') {
+        fullAutoStage = 'prep';
+        fullAutoTimer = 0.55;
+      }
+
+      if (fullAutoStage === 'prep') {
+        fullAutoTimer -= rawDt;
+        fullAutoStatusText = '정비 중 (자동 업그레이드)';
+        updateFullAutoBadge();
+        if (fullAutoTimer <= 0) {
+          const didBuy = runOneAutoPrepAction();
+          if (didBuy) {
+            saveState();
+            updateUI();
+            renderUpgradeList();
+            fullAutoTimer = 0.35; // Brief cadence between auto-buys
+          } else {
+            fullAutoStage = 'nextWave';
+            fullAutoTimer = 1.5;
+            fullAutoStatusText = `다음 웨이브 대기 (1.5초)`;
+            updateFullAutoBadge();
+          }
+        }
+      } else if (fullAutoStage === 'nextWave') {
+        fullAutoTimer -= rawDt;
+        fullAutoStatusText = `다음 웨이브 대기 (${Math.max(0, fullAutoTimer).toFixed(1)}초)`;
+        updateFullAutoBadge();
+        if (fullAutoTimer <= 0) {
+          fullAutoStage = 'idle';
+          startNightWave();
+        }
+      }
+    }
+  }
+
+  function updateFullAutoBadge() {
+    const badge = document.getElementById('fullAutoBadge');
+    if (!badge) return;
+    if (fullAuto) {
+      badge.classList.remove('hidden');
+      badge.textContent = `🤖 풀자동 진행 중: ${fullAutoStatusText}`;
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function findNearestEnemy(x, y, maxRange = 650) {
+    let best = null;
+    let bestD = maxRange * maxRange;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  function damageEnemy(e, rawDmg, isCrit, knockDirX, knockDirY, knockForce = 95) {
+    e.hp -= rawDmg;
+    e.hitFlash = 0.065; // ~65ms white hit flash
+    e.kbX += knockDirX * knockForce;
+    e.kbY += knockDirY * knockForce;
+
+    Sound.playHit(isCrit);
+    addFloatText(
+      e.x,
+      e.y - e.r - 12,
+      isCrit ? `${rawDmg}!` : `${rawDmg}`,
+      isCrit ? '#f2c14e' : '#f7f3eb',
+      isCrit ? 18 : 13
+    );
+
+    if (e.hp <= 0) {
+      handleEnemyDeath(e);
+    }
+  }
+
+  function handleEnemyDeath(e) {
+    if (e.dead) return;
+    e.dead = true;
+    waveKilled++;
+    state.totalKills++;
+    state.gold += e.gold;
+    state.scrap += e.scrap;
+
+    spawnParticles(e.x, e.y, e.color, e.type === 'boss' ? 22 : 9, e.type === 'boss' ? 140 : 85);
+    // Persistent subtle matte ground splatter decal
+    groundDecals.push({
+      x: e.x, y: e.y,
+      r: e.r * 0.72,
+      color: e.type === 'boss' ? 'rgba(90,34,40,0.42)' : 'rgba(56,74,52,0.38)',
+      alpha: 1
+    });
+    if (groundDecals.length > 70) groundDecals.shift();
+
+    if (e.type === 'boss') {
+      screenShake = 8;
+      Sound.playExplosion();
+      addFloatText(e.x, e.y - 26, `보스 격파! +${e.gold}G`, '#f2c14e', 20);
+    } else if (Math.random() < 0.28) {
+      Sound.playCoin();
+    }
+  }
+
+  function fireDuckGun() {
+    const wt = getWeaponTier();
+    const isTwin = state.weaponTier === 6;
+    const count = getDuckMultishot();
+    const baseAngle = duck.aimAngle;
+    const spread = wt.spread || 0.14;
+    const dmgBase = getDuckDamage();
+    const pierce = getDuckPierce();
+
+    for (let i = 0; i < count; i++) {
+      const offset = (i - (count - 1) * 0.5) * spread;
+      const a = baseAngle + offset;
+      const isCrit = Math.random() < getCritChance();
+      const dmg = Math.round(dmgBase * (isCrit ? 1.85 : 1));
+      const sideOffset = isTwin ? (i % 2 === 0 ? -12 : 12) : 0;
+      const muzzleX = duck.x + Math.cos(a) * 24 - Math.sin(baseAngle) * sideOffset;
+      const muzzleY = duck.y + Math.sin(a) * 18 + Math.cos(baseAngle) * sideOffset;
+
+      bullets.push({
+        x: muzzleX,
+        y: muzzleY,
+        vx: Math.cos(a) * 640,
+        vy: Math.sin(a) * 640,
+        dmg,
+        isCrit,
+        pierce,
+        hitIds: new Set(),
+        life: 1.15,
+        r: isCrit ? 6 : 4.5,
+        color: isCrit ? '#f5b841' : (state.weaponTier >= 5 ? '#ffca6b' : '#fff0b3'),
+        source: 'duck',
+        splash: state.explosiveRounds > 0 ? (34 + state.explosiveRounds * 14) : 0
+      });
+    }
+
+    duck.recoil = state.weaponTier >= 5 ? 5 : 7;
+    duck.muzzleFlash = 0.055;
+    Sound.playShoot((wt.pitch || 1) + (Math.random() - 0.5) * 0.08);
+  }
+
+  // =========================================================================
+  // 7. PHASE TRANSITIONS
+  // =========================================================================
+  function startNightWave() {
+    if (phase !== 'day') return;
+    phase = 'night';
+    nightTime = 0;
+    enemies = [];
+    bullets = [];
+    waveKilled = 0;
+
+    const { q } = buildWaveQueue(state.wave);
+    spawnQueue = q;
+    waveTotalEnemies = q.length;
+    spawnTimer = 0.4;
+
+    Sound.playHorn();
+    showToast(`🌙 웨이브 ${state.wave} 시작! 고철봇 ${waveTotalEnemies}기 접근!`);
+    updateUI();
+  }
+
+  function completeNightWave() {
+    phase = 'day';
+    const goldReward = 45 + state.wave * 18;
+    const scrapReward = 14 + state.wave * 6;
+    state.gold += goldReward;
+    state.scrap += scrapReward;
+    state.wave += 1;
+    if (state.wave > state.bestWave) state.bestWave = state.wave;
+
+    // Slight gentle passive repair between waves
+    state.baseHp = Math.min(state.baseMaxHp, state.baseHp + Math.round(state.baseMaxHp * 0.08));
+
+    saveState();
+    updateUI();
+    renderUpgradeList();
+    openSkillModal(goldReward, scrapReward);
+  }
+
+  function triggerGameOver() {
+    phase = 'gameover';
+    Sound.playExplosion();
+    const summary = document.getElementById('gameOverSummary');
+    summary.textContent = `챕터 ${getChapter()} · 웨이브 ${state.wave}에서 기지가 무너졌습니다. (누적 격파 ${state.totalKills}기)`;
+    document.getElementById('gameOverModal').classList.remove('hidden');
+  }
+
+  // =========================================================================
+  // 8. UPDATE LOOP (Fixed-safe dt)
+  // =========================================================================
+  let lastTime = performance.now();
+
+  function update(rawDt) {
+    const dt = Math.min(0.05, rawDt) * speedMult * BASE_SPEED_FACTOR;
+
+    if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+    if (duck.recoil > 0) duck.recoil = Math.max(0, duck.recoil - dt * 42);
+    if (duck.muzzleFlash > 0) duck.muzzleFlash = Math.max(0, duck.muzzleFlash - dt);
+
+    // Subtle ground decal fade
+    for (let i = groundDecals.length - 1; i >= 0; i--) {
+      groundDecals[i].alpha -= dt * 0.012;
+      if (groundDecals[i].alpha <= 0) groundDecals.splice(i, 1);
+    }
+
+    // Duck movement (WASD / Arrows) kept inside safe arena
+    let mx = 0, my = 0;
+    if (keys['w'] || keys['arrowup']) my -= 1;
+    if (keys['s'] || keys['arrowdown']) my += 1;
+    if (keys['a'] || keys['arrowleft']) mx -= 1;
+    if (keys['d'] || keys['arrowright']) mx += 1;
+
+    if (mx !== 0 || my !== 0) {
+      const len = Math.hypot(mx, my);
+      const speed = 175;
+      duck.x += (mx / len) * speed * dt;
+      duck.y += (my / len) * speed * dt;
+      duck.x = Math.max(-210, Math.min(210, duck.x));
+      duck.y = Math.max(-135, Math.min(135, duck.y));
+      duck.waddlePhase += dt * 15;
+    } else if (fullAuto && phase === 'night') {
+      // Auto movement (kiting/orbiting around base & backing away from closest zombie)
+      const nearest = findNearestEnemy(duck.x, duck.y, 400);
+      let amx = 0, amy = 0;
+      if (nearest) {
+        const dx = duck.x - nearest.x;
+        const dy = duck.y - nearest.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < 130) {
+          // Move away from close zombie
+          amx += (dx / dist) * 1.4;
+          amy += (dy / dist) * 1.4;
+        } else {
+          // Orbit gently around the base perimeter
+          const orbitAngle = Math.atan2(duck.y, duck.x) + 0.04;
+          const targetX = Math.cos(orbitAngle) * 115;
+          const targetY = Math.sin(orbitAngle) * 78;
+          amx += targetX - duck.x;
+          amy += targetY - duck.y;
+        }
+      } else {
+        // Patrol gently around base center
+        const patrolAngle = nightTime * 0.85;
+        amx += (Math.cos(patrolAngle) * 95) - duck.x;
+        amy += (Math.sin(patrolAngle) * 65) - duck.y;
+      }
+      const aLen = Math.hypot(amx, amy);
+      if (aLen > 4) {
+        const speed = 140;
+        duck.x += (amx / aLen) * speed * dt;
+        duck.y += (amy / aLen) * speed * dt;
+        duck.x = Math.max(-210, Math.min(210, duck.x));
+        duck.y = Math.max(-135, Math.min(135, duck.y));
+        duck.waddlePhase += dt * 13;
+      } else {
+        duck.waddlePhase += dt * 2.2;
+      }
+    } else {
+      duck.waddlePhase += dt * 2.2;
+    }
+
+    // Aiming & Shooting
+    if (phase === 'night') {
+      nightTime += dt;
+
+      // Spawn enemies up to smooth on-screen cap
+      if (spawnQueue.length > 0 && enemies.length < MAX_ACTIVE_ENEMIES) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          // Burst spawn in larger waves so 1,000-bot hordes arrive briskly
+          const burst = waveTotalEnemies >= 500 ? 3 : (waveTotalEnemies >= 200 ? 2 : 1);
+          for (let b = 0; b < burst && spawnQueue.length > 0 && enemies.length < MAX_ACTIVE_ENEMIES; b++) {
+            const nextType = spawnQueue.shift();
+            spawnEnemy(nextType);
+          }
+          spawnTimer = Math.max(0.045, 0.62 - state.wave * 0.04) * (0.7 + Math.random() * 0.5);
+        }
+      }
+
+      // Target selection
+      const target = findNearestEnemy(duck.x, duck.y, 700);
+      if (pointer.down && !autoFire) {
+        duck.aimAngle = Math.atan2(pointer.worldY - duck.y, pointer.worldX - duck.x);
+      } else if (pointer.down && autoFire) {
+        duck.aimAngle = Math.atan2(pointer.worldY - duck.y, pointer.worldX - duck.x);
+      } else if (target) {
+        duck.aimAngle = Math.atan2(target.y - duck.y, target.x - duck.x);
+      }
+
+      // Duck shooting
+      duck.fireCooldown -= dt;
+      const shouldShoot = (autoFire && target) || pointer.down;
+      if (shouldShoot && duck.fireCooldown <= 0) {
+        fireDuckGun();
+        duck.fireCooldown = 1 / getDuckFireRate();
+      }
+
+      // Turrets update & shoot
+      for (let i = 0; i < 4; i++) {
+        const t = state.turrets[i];
+        if (!t) continue;
+        turretTimers[i] -= dt;
+        if (turretTimers[i] > 0) continue;
+
+        const slot = TURRET_SLOTS[i];
+        const range = t.type === 'mortar' ? 370 : (t.type === 'emp' ? 250 : 300);
+        const e = findNearestEnemy(slot.x, slot.y, range);
+        if (!e) continue;
+
+        const ang = Math.atan2(e.y - slot.y, e.x - slot.x);
+        const dmgMult = state.bonusTurretMult * (1 + (t.level - 1) * 0.42);
+
+        if (t.type === 'mg') {
+          bullets.push({
+            x: slot.x + Math.cos(ang) * 14,
+            y: slot.y + Math.sin(ang) * 14,
+            vx: Math.cos(ang) * 560,
+            vy: Math.sin(ang) * 560,
+            dmg: Math.round(11 * dmgMult),
+            isCrit: false,
+            pierce: 0,
+            hitIds: new Set(),
+            life: 0.85,
+            r: 3.8,
+            color: '#9fd8cb',
+            source: 'turret',
+            splash: 0
+          });
+          turretTimers[i] = Math.max(0.22, 0.48 - t.level * 0.03);
+        } else if (t.type === 'emp') {
+          // Pulse slow ring
+          spawnParticles(slot.x, slot.y, '#7ec8e3', 10, 120);
+          enemies.forEach(en => {
+            if (Math.hypot(en.x - slot.x, en.y - slot.y) <= range * 0.72) {
+              en.slowTimer = 1.6;
+              damageEnemy(en, Math.round(6 * dmgMult), false, 0, 0, 15);
+            }
+          });
+          turretTimers[i] = Math.max(1.1, 2.1 - t.level * 0.12);
+        } else if (t.type === 'mortar') {
+          bullets.push({
+            x: slot.x,
+            y: slot.y,
+            vx: Math.cos(ang) * 320,
+            vy: Math.sin(ang) * 320,
+            dmg: Math.round(28 * dmgMult),
+            isCrit: false,
+            pierce: 0,
+            hitIds: new Set(),
+            life: 1.35,
+            r: 7,
+            color: '#e67e51',
+            source: 'mortar',
+            splash: 62 + t.level * 8
+          });
+          turretTimers[i] = Math.max(1.1, 1.95 - t.level * 0.1);
+        }
+      }
+    } else {
+      // Day phase gentle mouse look
+      duck.aimAngle = Math.atan2(pointer.worldY - duck.y, pointer.worldX - duck.x);
+    }
+
+    // Update bullets
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+
+      if (b.life <= 0 || Math.abs(b.x) > WORLD_W * 0.6 || Math.abs(b.y) > WORLD_H * 0.65) {
+        bullets.splice(i, 1);
+        continue;
+      }
+
+      for (let j = 0; j < enemies.length; j++) {
+        const e = enemies[j];
+        if (e.dead || b.hitIds.has(e)) continue;
+        if (Math.hypot(e.x - b.x, e.y - b.y) <= e.r + b.r + 3) {
+          b.hitIds.add(e);
+          const len = Math.hypot(b.vx, b.vy) || 1;
+          damageEnemy(e, b.dmg, b.isCrit, b.vx / len, b.vy / len, b.source === 'mortar' ? 140 : 85);
+
+          // Splash damage
+          if (b.splash > 0) {
+            spawnParticles(b.x, b.y, '#e88b48', 10, 110);
+            Sound.playExplosion();
+            enemies.forEach(other => {
+              if (!other.dead && other !== e && Math.hypot(other.x - b.x, other.y - b.y) <= b.splash) {
+                damageEnemy(other, Math.round(b.dmg * 0.55), false, 0, 0, 60);
+              }
+            });
+          }
+
+          if (b.pierce > 0) {
+            b.pierce--;
+          } else {
+            bullets.splice(i, 1);
+            break;
+          }
+        }
+      }
+    }
+
+    // Update enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      if (e.dead) {
+        enemies.splice(i, 1);
+        continue;
+      }
+      if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
+      e.wobble += dt * (e.slowTimer > 0 ? 4 : 8.5);
+
+      // Decay knockback
+      e.x += e.kbX * dt;
+      e.y += e.kbY * dt;
+      e.kbX *= Math.pow(0.05, dt);
+      e.kbY *= Math.pow(0.05, dt);
+
+      // Move toward central base
+      const dx = -e.x;
+      const dy = -e.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const spd = e.speed * (e.slowTimer > 0 ? 0.5 : 1);
+
+      if (dist > BASE_RADIUS + e.r) {
+        e.x += (dx / dist) * spd * dt;
+        e.y += (dy / dist) * spd * dt;
+      } else {
+        // Attack base
+        e.atkCooldown -= dt;
+        if (e.atkCooldown <= 0) {
+          e.atkCooldown = 1.1;
+          state.baseHp = Math.max(0, state.baseHp - e.dmg);
+          screenShake = 4.5;
+          spawnParticles(e.x * 0.7, e.y * 0.7, '#e07a5f', 5, 70);
+          addFloatText(0, -44, `-${e.dmg}`, '#e87a5d', 15);
+          if (state.baseHp <= 0 && phase === 'night') {
+            triggerGameOver();
+          }
+        }
+      }
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.pow(0.15, dt);
+      p.vy *= Math.pow(0.15, dt);
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Update floating damage texts
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.y += ft.vy * dt;
+      ft.vy *= Math.pow(0.45, dt);
+      ft.life -= dt;
+      if (ft.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    // Check wave clear
+    if (phase === 'night' && spawnQueue.length === 0 && enemies.length === 0) {
+      completeNightWave();
+    }
+
+    // Refresh HUD counters
+    if (phase === 'night') {
+      document.getElementById('enemyLeftText').textContent = (enemies.length + spawnQueue.length).toString();
+      updateHpAndRes();
+    }
+
+    // Full-Auto (Idle) controller uses unscaled dt for steady countdowns
+    updateFullAuto(rawDt);
+  }
+
+  // =========================================================================
+  // 9. RENDERING (Matte, Tactile 2.5D Painter's Algorithm)
+  // =========================================================================
+  function render() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle camera shake
+    const sx = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+    const sy = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    // 1. Muted Matte Terrain Background (Day warm olive/earth vs Night cool slate-olive)
+    ctx.fillStyle = phase === 'night' ? '#2c302a' : '#4a4f3f';
+    ctx.fillRect(-20, -20, w + 40, h + 40);
+
+    // Outer tactical arena boundary platform (matte concrete slab)
+    const arenaTop = worldToScreen(0, 0);
+    ctx.save();
+    ctx.translate(arenaTop.x, arenaTop.y);
+    ctx.fillStyle = phase === 'night' ? '#363b33' : '#575c4a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, WORLD_W * 0.48 * viewScale, WORLD_H * 0.40 * viewScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 4 * viewScale;
+    ctx.strokeStyle = phase === 'night' ? '#252822' : '#3d4034';
+    ctx.stroke();
+
+    // Inner defense perimeter ring (matte painted chalk line)
+    ctx.setLineDash([12 * viewScale, 10 * viewScale]);
+    ctx.lineWidth = 2 * viewScale;
+    ctx.strokeStyle = phase === 'night' ? 'rgba(220,210,190,0.16)' : 'rgba(240,234,216,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 215 * viewScale, 145 * viewScale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Terrain matte details (pebbles, tufts, cracks)
+    TERRAIN_PROPS.forEach(pr => {
+      const p = worldToScreen(pr.x, pr.y);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(viewScale, viewScale);
+      if (pr.type === 'tuft') {
+        ctx.fillStyle = phase === 'night' ? '#2a3326' : '#424d36';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pr.size * 0.9, pr.size * 0.45, pr.rot, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.type === 'stone') {
+        ctx.fillStyle = phase === 'night' ? '#45473e' : '#6b6d60';
+        ctx.beginPath();
+        ctx.roundRect(-pr.size * 0.5, -pr.size * 0.3, pr.size, pr.size * 0.55, 3);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = phase === 'night' ? '#252822' : '#3a3d31';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-pr.size * 0.5, 0);
+        ctx.lineTo(0, pr.size * 0.2);
+        ctx.lineTo(pr.size * 0.5, -pr.size * 0.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // Ground splatter decals
+    groundDecals.forEach(d => {
+      const p = worldToScreen(d.x, d.y);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, d.alpha);
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, d.r * viewScale, d.r * 0.58 * viewScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Central Base Concrete Pad (2.5D slab with front thickness)
+    drawBasePlatform();
+
+    // Fixed Turret Slot Pads
+    TURRET_SLOTS.forEach((slot, idx) => {
+      drawTurretPad(slot, state.turrets[idx]);
+    });
+
+    // 2. Depth-sorted 2.5D entities (Painter's Algorithm by Y coordinate)
+    const renderList = [];
+    TURRET_SLOTS.forEach((slot, idx) => {
+      const t = state.turrets[idx];
+      if (t) {
+        renderList.push({ y: slot.y, draw: () => drawTurret(slot, t) });
+      }
+    });
+
+    // Duck protagonist
+    renderList.push({ y: duck.y, draw: () => drawDuck() });
+
+    // Zombies
+    enemies.forEach(e => {
+      renderList.push({ y: e.y, draw: () => drawEnemy(e) });
+    });
+
+    renderList.sort((a, b) => a.y - b.y);
+    renderList.forEach(item => item.draw());
+
+    // 3. Projectiles
+    bullets.forEach(b => {
+      const p = worldToScreen(b.x, b.y);
+      ctx.save();
+      // Tiny ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 10 * viewScale, b.r * 0.9 * viewScale, b.r * 0.4 * viewScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Matte crisp projectile
+      ctx.fillStyle = b.color;
+      ctx.strokeStyle = '#292116';
+      ctx.lineWidth = 1.6 * viewScale;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 6 * viewScale, b.r * viewScale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 4. Particles
+    particles.forEach(pt => {
+      const p = worldToScreen(pt.x, pt.y);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.roundRect(p.x - pt.size * 0.5 * viewScale, p.y - pt.size * 0.5 * viewScale - 8 * viewScale, pt.size * viewScale, pt.size * viewScale, 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 5. Floating Damage Texts
+    floatTexts.forEach(ft => {
+      const p = worldToScreen(ft.x, ft.y);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+      ctx.font = `900 ${Math.round(ft.size * Math.max(0.85, viewScale))}px "Jua", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#1f211b';
+      ctx.strokeText(ft.text, p.x, p.y - 12 * viewScale);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, p.x, p.y - 12 * viewScale);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  function drawBasePlatform() {
+    const p = worldToScreen(0, 0);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(viewScale, viewScale);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(18,20,16,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14, BASE_RADIUS + 18, (BASE_RADIUS + 18) * 0.62, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2.5D side wall
+    ctx.fillStyle = '#524f47';
+    ctx.beginPath();
+    ctx.ellipse(0, 10, BASE_RADIUS + 10, (BASE_RADIUS + 10) * 0.62, 0, 0, Math.PI);
+    ctx.fill();
+
+    // Top concrete slab (matte)
+    ctx.fillStyle = '#7d796d';
+    ctx.strokeStyle = '#33312b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, BASE_RADIUS + 10, (BASE_RADIUS + 10) * 0.62, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner painted yellow hazard ring
+    ctx.strokeStyle = '#d1a345';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, BASE_RADIUS - 6, (BASE_RADIUS - 6) * 0.62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Subtle sandbag wall accents
+    ctx.fillStyle = '#b59d70';
+    ctx.strokeStyle = '#4a3f2d';
+    ctx.lineWidth = 2;
+    [-38, 38].forEach(ox => {
+      ctx.beginPath();
+      ctx.roundRect(ox - 13, 24, 26, 11, 5);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // 2.5D Armored Scrap-Forge Bunker (visual centerpiece for the base)
+    const hpRatio = Math.max(0, Math.min(1, state.baseHp / state.baseMaxHp));
+    const statusColor = hpRatio > 0.5 ? '#689f54' : (hpRatio > 0.25 ? '#d9a441' : '#e05341');
+
+    // Bunker drop shadow
+    ctx.fillStyle = 'rgba(20,22,18,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 34, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Main octagonal/rounded bunker hull
+    ctx.fillStyle = '#5c6158';
+    ctx.strokeStyle = '#252822';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.roundRect(-28, -28, 56, 30, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Bunker roof deck (matte steel plate)
+    ctx.fillStyle = '#73786e';
+    ctx.beginPath();
+    ctx.roundRect(-24, -36, 48, 16, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Armored blast door (front)
+    ctx.fillStyle = '#383c36';
+    ctx.beginPath();
+    ctx.roundRect(-10, -14, 20, 16, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Hazard stripe above door
+    ctx.fillStyle = '#d1a345';
+    ctx.fillRect(-11, -18, 22, 3);
+
+    // Exhaust vents on both sides
+    ctx.fillStyle = '#2e312c';
+    ctx.fillRect(-23, -20, 8, 8);
+    ctx.fillRect(15, -20, 8, 8);
+
+    // Roof rotating radar dish
+    ctx.save();
+    ctx.translate(10, -34);
+    ctx.strokeStyle = '#252822';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -11);
+    ctx.stroke();
+    ctx.translate(0, -11);
+    const dishScale = Math.cos(performance.now() * 0.0022);
+    ctx.fillStyle = '#9aa39a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, Math.max(3, Math.abs(dishScale) * 10), 5, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Base status beacon light (changes color by HP%)
+    ctx.fillStyle = statusColor;
+    ctx.strokeStyle = '#1f211b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(-11, -34, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle armor plate level indicator on bunker
+    if (state.baseLv > 1) {
+      ctx.fillStyle = '#f2c14e';
+      ctx.font = 'bold 10px "Noto Sans KR"';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Lv.${state.baseLv}`, 0, -24);
+    }
+
+    ctx.restore();
+  }
+
+  function drawTurretPad(slot, turret) {
+    const p = worldToScreen(slot.x, slot.y);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(viewScale, viewScale);
+
+    ctx.fillStyle = turret ? '#4e5247' : '#3e4238';
+    ctx.strokeStyle = turret ? '#262922' : '#73786a';
+    ctx.lineWidth = 2.5;
+    if (!turret) ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (!turret) {
+      ctx.fillStyle = '#a3a899';
+      ctx.font = 'bold 14px "Noto Sans KR"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+', 0, 0);
+    }
+    ctx.restore();
+  }
+
+  function drawTurret(slot, t) {
+    const p = worldToScreen(slot.x, slot.y);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(viewScale, viewScale);
+
+    // Base pedestal
+    ctx.fillStyle = '#4f544a';
+    ctx.strokeStyle = '#23251f';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-14, -14, 28, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Turret head by type
+    const headColor = t.type === 'mg' ? '#6d9b94' : (t.type === 'emp' ? '#689ec2' : '#c9784f');
+    ctx.fillStyle = headColor;
+    ctx.beginPath();
+    ctx.roundRect(-11, -26, 22, 16, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Barrel / emitter
+    ctx.fillStyle = '#333630';
+    if (t.type === 'mg') {
+      ctx.fillRect(8, -22, 12, 4);
+      ctx.fillRect(8, -16, 12, 4);
+    } else if (t.type === 'emp') {
+      ctx.fillStyle = '#b0e0f2';
+      ctx.beginPath();
+      ctx.arc(0, -28, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(-6, -34, 12, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Level tag
+    ctx.fillStyle = '#f2c14e';
+    ctx.font = 'bold 10px "Noto Sans KR"';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Lv.${t.level}`, 0, 12);
+
+    ctx.restore();
+  }
+
+  function drawDuck() {
+    const p = worldToScreen(duck.x, duck.y);
+    const bob = Math.sin(duck.waddlePhase) * 2.2;
+    const facingLeft = Math.cos(duck.aimAngle) < 0;
+    const tier = state.weaponTier || 0;
+    const isTwin = tier === 6;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(viewScale, viewScale);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(18,20,16,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 19, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, bob);
+
+    // Striped mecha raccoon tail
+    ctx.save();
+    ctx.translate(facingLeft ? 12 : -12, -8);
+    ctx.rotate(facingLeft ? 0.35 : -0.35);
+    ctx.fillStyle = '#737873';
+    ctx.strokeStyle = '#222420';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-10, -4, 20, 8, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#333633';
+    ctx.fillRect(-4, -4, 4, 8);
+    ctx.fillRect(4, -4, 4, 8);
+    ctx.restore();
+
+    // Bipedal legs
+    ctx.fillStyle = '#474c47';
+    ctx.strokeStyle = '#222420';
+    ctx.lineWidth = 2;
+    const legSwing = Math.sin(duck.waddlePhase) * 3;
+    ctx.beginPath();
+    ctx.roundRect(-10, -4 + legSwing * 0.4, 8, 10, 3);
+    ctx.roundRect(2, -4 - legSwing * 0.4, 8, 10, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Armored torso
+    ctx.fillStyle = '#8b918a';
+    ctx.beginPath();
+    ctx.roundRect(-14, -22, 28, 20, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chest plate accent
+    ctx.fillStyle = '#d1a345';
+    ctx.fillRect(-8, -16, 16, 6);
+
+    // Raccoon head helmet
+    ctx.fillStyle = '#9aa199';
+    ctx.beginPath();
+    ctx.roundRect(-13, -38, 26, 20, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Raccoon ear radar antennas
+    [-9, 9].forEach(ex => {
+      ctx.fillStyle = '#5c615c';
+      ctx.beginPath();
+      ctx.moveTo(ex - 4, -36);
+      ctx.lineTo(ex, -46);
+      ctx.lineTo(ex + 4, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Dark mask & glowing visor
+    ctx.fillStyle = '#2b2e2a';
+    ctx.beginPath();
+    ctx.roundRect(-10, -32, 20, 9, 4);
+    ctx.fill();
+    ctx.fillStyle = fullAuto ? '#68d391' : '#7ec8e3';
+    ctx.beginPath();
+    ctx.roundRect(-7, -30, 14, 5, 2);
+    ctx.fill();
+
+    // Weapon drawing (evolves by tier, final = Twin Minigun)
+    const drawGunArm = (offsetY) => {
+      ctx.save();
+      ctx.translate(0, offsetY);
+      ctx.rotate(duck.aimAngle);
+      const rx = -duck.recoil;
+      ctx.fillStyle = '#3d423e';
+      ctx.strokeStyle = '#1f211b';
+      ctx.lineWidth = 1.8;
+
+      if (tier >= 5) {
+        // Minigun multi-barrel
+        ctx.fillStyle = '#4a4e4a';
+        ctx.beginPath();
+        ctx.roundRect(4 + rx, -5, 16, 10, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#2a2d2a';
+        ctx.fillRect(19 + rx, -4, 14, 2.5);
+        ctx.fillRect(19 + rx, -1, 14, 2.5);
+        ctx.fillRect(19 + rx, 2, 14, 2.5);
+      } else if (tier === 3) {
+        // Shotgun
+        ctx.beginPath();
+        ctx.roundRect(4 + rx, -4, 22, 8, 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Revolver / SMG / AR / LMG
+        const len = tier === 0 ? 15 : (tier === 1 ? 18 : 24);
+        ctx.beginPath();
+        ctx.roundRect(5 + rx, -3, len, 6, 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (duck.muzzleFlash > 0) {
+        ctx.fillStyle = '#ffe58f';
+        ctx.beginPath();
+        ctx.arc((tier >= 5 ? 35 : 26) + rx, 0, tier >= 5 ? 7 : 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    if (isTwin) {
+      drawGunArm(-19);
+      drawGunArm(-9);
+    } else {
+      drawGunArm(-13);
+    }
+
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    const p = worldToScreen(e.x, e.y);
+    const bob = Math.sin(e.wobble) * 1.8;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(viewScale, viewScale);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(18,20,16,0.32)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, e.r * 0.95, e.r * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, bob);
+
+    // Scrap-bot body
+    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (e.slowTimer > 0 ? '#7ab2d4' : e.color);
+    ctx.strokeStyle = '#1f211b';
+    ctx.lineWidth = e.type === 'boss' ? 3 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-e.r, -e.r * 1.45, e.r * 2, e.r * 1.45, e.type === 'tank' || e.type === 'boss' ? 6 : 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Antenna
+    ctx.beginPath();
+    ctx.moveTo(0, -e.r * 1.45);
+    ctx.lineTo(0, -e.r * 1.9);
+    ctx.stroke();
+    ctx.fillStyle = e.type === 'boss' ? '#ff6b6b' : '#f2c14e';
+    ctx.beginPath();
+    ctx.arc(0, -e.r * 1.9, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sensor eye visor
+    ctx.fillStyle = '#1f211b';
+    ctx.fillRect(-e.r * 0.55, -e.r * 1.0, e.r * 1.1, e.r * 0.38);
+    ctx.fillStyle = e.type === 'boss' ? '#ff4d4d' : (e.type === 'fast' ? '#ffe066' : '#e87a5d');
+    ctx.fillRect(-e.r * 0.3, -e.r * 0.9, e.r * 0.6, e.r * 0.2);
+
+    // HP bar if damaged
+    if (e.hp < e.maxHp) {
+      const bw = e.r * 1.9;
+      ctx.fillStyle = '#23251f';
+      ctx.fillRect(-bw * 0.5, -e.r * 2.15, bw, 4);
+      ctx.fillStyle = '#e87a5d';
+      ctx.fillRect(-bw * 0.5, -e.r * 2.15, bw * Math.max(0, e.hp / e.maxHp), 4);
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 10. UI & UPGRADE RENDERING (Korean)
+  // =========================================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2100);
+  }
+
+  function updateHpAndRes() {
+    document.getElementById('goldText').textContent = state.gold.toLocaleString();
+    document.getElementById('scrapText').textContent = state.scrap.toLocaleString();
+    const ratio = Math.max(0, Math.min(100, (state.baseHp / state.baseMaxHp) * 100));
+    const bar = document.getElementById('hpBar');
+    bar.style.width = `${ratio}%`;
+    bar.style.backgroundColor = ratio > 50 ? '#689f54' : (ratio > 25 ? '#d9a441' : '#c94c38');
+    document.getElementById('hpText').textContent = `${Math.ceil(state.baseHp)}/${state.baseMaxHp}`;
+  }
+
+  function updateUI() {
+    updateHpAndRes();
+    const ch = getChapter();
+    document.getElementById('waveText').textContent = `CH ${ch} · 웨이브 ${state.wave}`;
+
+    const badge = document.getElementById('phaseBadge');
+    const dayRow = document.getElementById('dayActionRow');
+    const prepPanel = document.getElementById('prepPanel');
+    const nightWrap = document.getElementById('nightStatusWrap');
+    const startBtn = document.getElementById('startWaveBtn');
+
+    if (phase === 'day') {
+      badge.className = 'inline-flex items-center gap-1 rounded-md bg-[#d9a441] px-2 py-0.5 text-xs font-black text-[#261f0e]';
+      badge.textContent = '☀️ 낮 · 정비';
+      dayRow.classList.remove('hidden');
+      prepPanel.classList.remove('hidden');
+      nightWrap.classList.add('hidden');
+      startBtn.textContent = `🌙 밤 시작 (웨이브 ${state.wave})`;
+    } else if (phase === 'night') {
+      badge.className = 'inline-flex items-center gap-1 rounded-md bg-[#48526e] px-2 py-0.5 text-xs font-black text-[#eef2ff]';
+      badge.textContent = '🌙 밤 · 방어';
+      dayRow.classList.add('hidden');
+      prepPanel.classList.add('hidden');
+      nightWrap.classList.remove('hidden');
+    }
+
+    document.getElementById('autoFireBtn').textContent = autoFire ? '🎯 자동사격 ON' : '✋ 수동사격';
+    document.getElementById('speedBtn').textContent = `⏩ ${speedMult}x`;
+    document.getElementById('muteBtn').textContent = Sound.isMuted() ? '🔇 음소거' : '🔊 음향 ON';
+
+    const fullBtn = document.getElementById('fullAutoBtn');
+    if (fullBtn) {
+      fullBtn.textContent = fullAuto ? '🤖 풀자동 ON' : '🤖 풀자동 OFF';
+      fullBtn.classList.toggle('matte-btn-green', fullAuto);
+    }
+    const wt = getWeaponTier();
+    const wtBadge = document.getElementById('weaponTierBadge');
+    if (wtBadge) {
+      wtBadge.textContent = `${wt.icon} ${wt.name}${state.weaponTier === WEAPON_TIERS.length - 1 ? ' (최종)' : ''}`;
+    }
+    updateFullAutoBadge();
+  }
+
+  function createCardButton({ title, sub, costText, canAfford, onClick, icon, badge }) {
+    const btn = document.createElement('button');
+    btn.className = 'matte-btn shrink-0 flex flex-col items-start justify-between rounded-xl px-3 py-2 text-left min-w-[146px] sm:min-w-[162px]';
+    btn.disabled = !canAfford;
+    btn.innerHTML = `
+      <div class="flex w-full items-center justify-between gap-2 mb-0.5">
+        <span class="text-xs font-black text-[#f4f1ea]">${icon} ${title}</span>
+        ${badge ? `<span class="rounded bg-[#2b2e26] px-1.5 py-0.5 text-[10px] font-bold text-[#d9a441]">${badge}</span>` : ''}
+      </div>
+      <div class="text-[11px] text-[#c7c2b6] mb-1.5">${sub}</div>
+      <div class="text-xs font-black ${canAfford ? 'text-[#f2c14e]' : 'text-[#9c9689]'}">${costText}</div>
+    `;
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  function renderUpgradeList() {
+    const list = document.getElementById('upgradeList');
+    list.innerHTML = '';
+
+    // Highlight active tab
+    ['tabWeapon', 'tabTurret', 'tabBase'].forEach(id => {
+      document.getElementById(id).classList.remove('matte-btn-green');
+    });
+    if (activeTab === 'weapon') document.getElementById('tabWeapon').classList.add('matte-btn-green');
+    if (activeTab === 'turret') document.getElementById('tabTurret').classList.add('matte-btn-green');
+    if (activeTab === 'base') document.getElementById('tabBase').classList.add('matte-btn-green');
+
+    if (activeTab === 'weapon') {
+      // Weapon Evolution Card (First slot!)
+      const wtIdx = state.weaponTier || 0;
+      const isMaxWeapon = wtIdx >= WEAPON_TIERS.length - 1;
+      const nextW = isMaxWeapon ? WEAPON_TIERS[wtIdx] : WEAPON_TIERS[wtIdx + 1];
+      list.appendChild(createCardButton({
+        icon: nextW.icon,
+        title: isMaxWeapon ? '양손 미니건 (최종 완료)' : `총기 교체 → ${nextW.name}`,
+        badge: isMaxWeapon ? 'MAX' : `단계 ${wtIdx + 1}/${WEAPON_TIERS.length}`,
+        sub: nextW.desc,
+        costText: isMaxWeapon ? '최종 병기 장착중' : `🪙 ${nextW.cost} 골드`,
+        canAfford: !isMaxWeapon && state.gold >= nextW.cost,
+        onClick: () => {
+          state.gold -= nextW.cost;
+          state.weaponTier = wtIdx + 1;
+          Sound.playUpgrade();
+          showToast(`🔥 총기 교체 완료! [${nextW.name}] 장착!`);
+          saveState();
+          updateUI();
+          renderUpgradeList();
+        }
+      }));
+
+      const cDmg = upgradeCost.dmg();
+      list.appendChild(createCardButton({
+        icon: '🔫', title: '공격력 강화', badge: `Lv.${state.dmgLv}`,
+        sub: `현재 피해: ${getDuckDamage()}`,
+        costText: `🪙 ${cDmg} 골드`, canAfford: state.gold >= cDmg,
+        onClick: () => { state.gold -= cDmg; state.dmgLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+      }));
+
+      const cRate = upgradeCost.rate();
+      list.appendChild(createCardButton({
+        icon: '⚡', title: '연사력 강화', badge: `Lv.${state.rateLv}`,
+        sub: `초당 ${getDuckFireRate().toFixed(1)}발`,
+        costText: `🪙 ${cRate} 골드`, canAfford: state.gold >= cRate,
+        onClick: () => { state.gold -= cRate; state.rateLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+      }));
+
+      const cMulti = upgradeCost.multi();
+      const maxedMulti = state.multiLv >= 6;
+      list.appendChild(createCardButton({
+        icon: '🔱', title: '멀티샷', badge: maxedMulti ? 'MAX' : `Lv.${state.multiLv}`,
+        sub: `동시 발사 ${getDuckMultishot()}발`,
+        costText: maxedMulti ? '최대 강화' : `🪙 ${cMulti} 골드`, canAfford: !maxedMulti && state.gold >= cMulti,
+        onClick: () => { state.gold -= cMulti; state.multiLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+      }));
+
+      const cPierce = upgradeCost.pierce();
+      list.appendChild(createCardButton({
+        icon: '🏹', title: '관통 탄환', badge: `Lv.${state.pierceLv}`,
+        sub: `적 +${getDuckPierce()}명 관통`,
+        costText: `🪙 ${cPierce} 골드`, canAfford: state.gold >= cPierce,
+        onClick: () => { state.gold -= cPierce; state.pierceLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+      }));
+
+      const cCrit = upgradeCost.crit();
+      list.appendChild(createCardButton({
+        icon: '🎯', title: '치명타 확률', badge: `Lv.${state.critLv}`,
+        sub: `확률 ${Math.round(getCritChance() * 100)}%`,
+        costText: `🪙 ${cCrit} 골드`, canAfford: state.gold >= cCrit,
+        onClick: () => { state.gold -= cCrit; state.critLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+      }));
+    } else if (activeTab === 'turret') {
+      const emptyIdx = state.turrets.findIndex(t => t === null);
+      if (emptyIdx !== -1) {
+        const types = [
+          { type: 'mg', icon: '🔫', name: '기관총 포탑 건설', desc: '빠른 단일 사격' },
+          { type: 'emp', icon: '❄️', name: 'EMP 둔화 타워', desc: '주변 적 50% 감속' },
+          { type: 'mortar', icon: '💣', name: '박격포 타워', desc: '강력한 범위 폭발' }
+        ];
+        types.forEach(tt => {
+          const cost = upgradeCost.buildTurret(tt.type);
+          list.appendChild(createCardButton({
+            icon: tt.icon, title: tt.name, badge: `빈 슬롯`,
+            sub: tt.desc,
+            costText: `🔩 ${cost} 고철`, canAfford: state.scrap >= cost,
+            onClick: () => {
+              state.scrap -= cost;
+              state.turrets[emptyIdx] = { type: tt.type, level: 1 };
+              Sound.playUpgrade();
+              saveState();
+              updateUI();
+              renderUpgradeList();
+              showToast(`🏗️ ${TURRET_SLOTS[emptyIdx].label}에 건설 완료!`);
+            }
+          }));
+        });
+      }
+
+      // Upgrade existing turrets
+      state.turrets.forEach((t, idx) => {
+        if (!t) return;
+        const cost = upgradeCost.upgTurret(t.level);
+        const label = t.type === 'mg' ? '기관총' : (t.type === 'emp' ? 'EMP' : '박격포');
+        list.appendChild(createCardButton({
+          icon: t.type === 'mg' ? '🔫' : (t.type === 'emp' ? '❄️' : '💣'),
+          title: `${label} #${idx + 1} 강화`,
+          badge: `Lv.${t.level}`,
+          sub: '공격력/속도 상승',
+          costText: `🔩 ${cost} 고철`,
+          canAfford: state.scrap >= cost,
+          onClick: () => {
+            state.scrap -= cost;
+            t.level++;
+            Sound.playUpgrade();
+            saveState();
+            updateUI();
+            renderUpgradeList();
+          }
+        }));
+      });
+    } else {
+      const needRepair = state.baseHp < state.baseMaxHp;
+      const cRepair = upgradeCost.repair();
+      list.appendChild(createCardButton({
+        icon: '🧰', title: '기지 수리', badge: `${Math.round((state.baseHp / state.baseMaxHp) * 100)}%`,
+        sub: 'HP 100%로 즉시 회복',
+        costText: needRepair ? `🪙 ${cRepair} 골드` : '수리 불필요',
+        canAfford: needRepair && state.gold >= cRepair,
+        onClick: () => {
+          state.gold -= cRepair;
+          state.baseHp = state.baseMaxHp;
+          Sound.playUpgrade();
+          saveState();
+          updateUI();
+          renderUpgradeList();
+        }
+      }));
+
+      const cBase = upgradeCost.baseHp();
+      list.appendChild(createCardButton({
+        icon: '🛡️', title: '기지 장갑 증설', badge: `Lv.${state.baseLv}`,
+        sub: `최대 HP +70 (현재 ${state.baseMaxHp})`,
+        costText: `🪙 ${cBase} 골드`,
+        canAfford: state.gold >= cBase,
+        onClick: () => {
+          state.gold -= cBase;
+          state.baseLv++;
+          state.baseMaxHp += 70;
+          state.baseHp += 70;
+          Sound.playUpgrade();
+          saveState();
+          updateUI();
+          renderUpgradeList();
+        }
+      }));
+    }
+  }
+
+  // Event bindings
+  document.getElementById('startWaveBtn').addEventListener('click', startNightWave);
+  document.getElementById('tabWeapon').addEventListener('click', () => { activeTab = 'weapon'; renderUpgradeList(); });
+  document.getElementById('tabTurret').addEventListener('click', () => { activeTab = 'turret'; renderUpgradeList(); });
+  document.getElementById('tabBase').addEventListener('click', () => { activeTab = 'base'; renderUpgradeList(); });
+
+  // Abort wave modal handlers
+  document.getElementById('abortWaveBtn').addEventListener('click', () => {
+    if (phase !== 'night') return;
+    document.getElementById('abortModal').classList.remove('hidden');
+  });
+  document.getElementById('cancelAbortBtn').addEventListener('click', () => {
+    document.getElementById('abortModal').classList.add('hidden');
+  });
+  document.getElementById('confirmAbortBtn').addEventListener('click', () => {
+    document.getElementById('abortModal').classList.add('hidden');
+    if (phase !== 'night') return;
+    phase = 'day';
+    enemies = [];
+    bullets = [];
+    spawnQueue = [];
+    state.baseHp = state.baseMaxHp;
+    clearFullAutoTimers();
+    if (fullAuto) {
+      fullAuto = false;
+      state.fullAuto = false;
+    }
+    saveState();
+    showToast(`🏳️ 웨이브 ${state.wave} 포기 — 낮 정비로 복귀했습니다.`);
+    updateUI();
+    renderUpgradeList();
+  });
+
+  document.getElementById('fullAutoBtn').addEventListener('click', toggleFullAuto);
+  document.getElementById('autoFireBtn').addEventListener('click', () => {
+    autoFire = !autoFire;
+    if (!autoFire && fullAuto) {
+      fullAuto = false;
+      clearFullAutoTimers();
+    }
+    state.autoFire = autoFire;
+    state.fullAuto = fullAuto;
+    saveState();
+    updateUI();
+  });
+  document.getElementById('speedBtn').addEventListener('click', () => {
+    speedMult = speedMult >= 5 ? 1 : speedMult + 1;
+    updateUI();
+  });
+  document.getElementById('muteBtn').addEventListener('click', () => {
+    Sound.setMuted(!Sound.isMuted());
+    updateUI();
+  });
+
+  // Reset modal handlers
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('resetModal').classList.remove('hidden');
+  });
+  document.getElementById('cancelResetBtn').addEventListener('click', () => {
+    document.getElementById('resetModal').classList.add('hidden');
+  });
+  document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    localStorage.removeItem(SAVE_KEY);
+    state = DEFAULT_STATE();
+    autoFire = state.autoFire;
+    fullAuto = state.fullAuto;
+    clearFullAutoTimers();
+    phase = 'day';
+    enemies = [];
+    bullets = [];
+    spawnQueue = [];
+    groundDecals = [];
+    document.getElementById('resetModal').classList.add('hidden');
+    document.getElementById('gameOverModal').classList.add('hidden');
+    showToast('초기화 완료! 새로운 방어를 시작합니다.');
+    updateUI();
+    renderUpgradeList();
+  });
+
+  // Game Over actions
+  document.getElementById('retryWaveBtn').addEventListener('click', () => {
+    state.baseHp = state.baseMaxHp;
+    phase = 'day';
+    enemies = [];
+    bullets = [];
+    spawnQueue = [];
+    document.getElementById('gameOverModal').classList.add('hidden');
+    updateUI();
+    renderUpgradeList();
+  });
+  document.getElementById('newGameBtn').addEventListener('click', () => {
+    localStorage.removeItem(SAVE_KEY);
+    state = DEFAULT_STATE();
+    autoFire = state.autoFire;
+    fullAuto = state.fullAuto;
+    clearFullAutoTimers();
+    phase = 'day';
+    enemies = [];
+    bullets = [];
+    spawnQueue = [];
+    groundDecals = [];
+    document.getElementById('gameOverModal').classList.add('hidden');
+    updateUI();
+    renderUpgradeList();
+  });
+
+  // Main Animation Loop
+  function loop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = function () {
+    updateUI();
+    renderUpgradeList();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
