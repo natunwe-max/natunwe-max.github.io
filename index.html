@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>메카 라쿤: 스크랩 디펜스 v0.0.1.2</title>
+  <title>메카 라쿤: 스크랩 디펜스 v0.0.1.6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,46 +35,79 @@
       height: 100%;
       touch-action: none;
     }
-    /* Custom matte cyberpunk panels & buttons */
-    .cyber-panel {
-      background: rgba(16, 22, 36, 0.92);
-      border: 1px solid rgba(0, 210, 255, 0.25);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
+
+    /* Matte Cyberpunk Military-Tactical Palette (Inspired by clean split-command layouts) */
+    .tac-bar {
+      background: rgba(14, 22, 34, 0.94);
+      border: 1px solid rgba(196, 168, 96, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(8px);
     }
-    .matte-btn {
-      background: linear-gradient(180deg, #252f45 0%, #192133 100%);
-      border: 1px solid rgba(123, 232, 255, 0.28);
-      box-shadow: 0 3px 0 #0c1220, 0 5px 12px rgba(0, 0, 0, 0.35);
-      transition: transform 0.08s ease, border-color 0.15s ease, filter 0.15s ease;
+    .tac-panel {
+      background: #101927;
+      border-color: rgba(196, 168, 96, 0.45);
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.65);
     }
-    .matte-btn:hover:not(:disabled) {
-      border-color: rgba(0, 240, 255, 0.7);
+    .tac-card {
+      background: linear-gradient(180deg, #172336 0%, #121b2b 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .tac-card-ready {
+      border-color: rgba(0, 210, 255, 0.45);
+    }
+    .tac-card-active {
+      background: linear-gradient(180deg, #1b3149 0%, #132539 100%);
+      border-color: #e2be68;
+      box-shadow: 0 0 12px rgba(226, 190, 104, 0.18);
+    }
+    .tac-btn {
+      background: linear-gradient(180deg, #213047 0%, #172235 100%);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow: 0 2px 0 #090f1b;
+      transition: transform 0.08s ease, border-color 0.14s ease, filter 0.14s ease;
+      touch-action: manipulation;
+    }
+    .tac-btn:hover:not(:disabled) {
+      border-color: rgba(226, 190, 104, 0.8);
       filter: brightness(1.08);
     }
-    .matte-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #0c1220;
+    .tac-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #090f1b;
     }
-    .matte-btn:disabled {
-      opacity: 0.48;
+    .tac-btn:disabled {
+      opacity: 0.46;
       cursor: not-allowed;
       filter: grayscale(0.35);
     }
-    .start-wave-btn {
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      border: 2px solid #fde68a;
-      box-shadow: 0 4px 0 #78350f, 0 0 20px rgba(245, 158, 11, 0.45);
-      transition: transform 0.1s ease, filter 0.15s ease;
+    .tac-btn-gold {
+      background: linear-gradient(180deg, #2a3e4d 0%, #1b2c38 100%);
+      border-color: #e2be68;
+      color: #fde68a;
+      box-shadow: 0 0 10px rgba(226, 190, 104, 0.2), 0 2px 0 #090f1b;
     }
-    .start-wave-btn:hover {
-      filter: brightness(1.08);
+    .tac-btn-cyan {
+      background: linear-gradient(180deg, #17445d 0%, #102e42 100%);
+      border-color: rgba(0, 224, 255, 0.72);
+      color: #a5f3fc;
+      box-shadow: 0 2px 0 #081824;
     }
-    .start-wave-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #78350f;
+    .tac-btn-wave {
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+      border: 1px solid #fde68a;
+      color: #fff7e6;
+      box-shadow: 0 2px 0 #662d07, 0 0 14px rgba(245, 158, 11, 0.35);
+      touch-action: manipulation;
     }
-    /* Pure CSS resource icons so they never break on Windows */
+    .tac-btn-wave:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .tac-btn-wave:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Pure CSS Resource Icons (never break across OS fonts) */
     .res-gold-icon {
       display: inline-block;
       width: 11px;
@@ -97,162 +130,421 @@
       margin-right: 4px;
       flex-shrink: 0;
     }
-    /* Slim horizontal scrollbar for upgrade cards */
+
+    /* Responsive Split-Screen vs Mobile Sheet Panel */
+    #sidePanel {
+      position: fixed;
+      top: 46px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      border-top: 1px solid rgba(196, 168, 96, 0.45);
+    }
+    @media (min-width: 900px) {
+      #sidePanel {
+        position: relative;
+        top: auto;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        width: 376px;
+        height: 100%;
+        flex-shrink: 0;
+        border-top: 0;
+        border-left: 1px solid rgba(196, 168, 96, 0.45);
+        z-index: 25;
+      }
+    }
+
+    /* Floating Right-Side Popup Menu Rail */
+    #sideMenuRail {
+      position: absolute;
+      right: 10px;
+      bottom: 78px;
+      width: 64px;
+      max-height: calc(100% - 178px);
+      overflow-y: auto;
+      z-index: 26;
+      background: rgba(12, 20, 34, 0.84);
+      border: 1px solid rgba(196, 168, 96, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62), 0 0 18px rgba(0, 210, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      scrollbar-width: none;
+    }
+    #sideMenuRail::-webkit-scrollbar {
+      display: none;
+    }
+    #sideMenuRail .tac-btn:hover:not(:disabled),
+    #sideMenuRail .tac-btn-wave:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    @media (min-width: 900px) {
+      #sideMenuRail {
+        right: 14px;
+        bottom: auto;
+        top: 50%;
+        transform: translateY(-46%);
+        width: 72px;
+        max-height: calc(100% - 180px);
+      }
+    }
+
+    /* Floating Compact Quick-Upgrade & Wave Progress Pill */
+    #floatingQuickBar {
+      position: absolute;
+      right: 10px;
+      bottom: 14px;
+      max-width: calc(100% - 122px);
+      z-index: 24;
+      background: rgba(12, 20, 34, 0.86);
+      border: 1px solid rgba(196, 168, 96, 0.42);
+      border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58), 0 0 14px rgba(0, 210, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @media (min-width: 900px) {
+      #floatingQuickBar {
+        right: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(420px, calc(100% - 210px));
+        max-width: 420px;
+        bottom: 14px;
+      }
+    }
+
+    /* Notification dot */
+    .tab-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      border: 1.5px solid #0e1622;
+      pointer-events: none;
+    }
+
+    /* Clean thin scrollbar */
     .custom-scroll::-webkit-scrollbar {
-      height: 6px;
       width: 6px;
+      height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 9999px;
+      background: rgba(11, 16, 29, 0.7);
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(0, 210, 255, 0.35);
+      background: rgba(196, 168, 96, 0.35);
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(0, 210, 255, 0.6);
+      background: rgba(0, 210, 255, 0.55);
+    }
+
+    /* Mobile Virtual Joystick */
+    .joy-base {
+      width: 88px;
+      height: 88px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.38) 0%, rgba(11, 18, 34, 0.65) 100%);
+      border: 2px solid rgba(0, 210, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.16), inset 0 0 14px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+    .joy-tick {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(123, 232, 255, 0.48);
+      pointer-events: none;
+    }
+    .joy-knob {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #a5f3fc, #0284c7 62%, #0f172a);
+      border: 2px solid rgba(224, 247, 255, 0.92);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 0 8px rgba(0, 210, 255, 0.35);
+      pointer-events: none;
     }
   </style>
 </head>
-<body class="relative w-full h-full overflow-hidden">
-  <!-- Main 2.5D Game Canvas -->
-  <canvas id="gameCanvas"></canvas>
+<body class="w-full h-full overflow-hidden">
+  <!-- Main Split-Screen App Shell -->
+  <div id="appShell" class="relative w-full h-full flex overflow-hidden">
 
-  <!-- Top HUD -->
-  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2.5 sm:p-3">
-    <!-- Left Status Cluster -->
-    <div class="flex flex-col gap-1.5">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <div class="cyber-panel flex items-center gap-2 rounded-xl px-3 py-1.5">
-          <span id="phaseBadge" class="rounded-md bg-[#f59e0b]/20 border border-[#f59e0b]/60 px-2 py-0.5 text-[11px] font-bold text-[#fcd34d]">☀ 낮 · 정비</span>
-          <span id="waveText" class="font-title text-base sm:text-lg text-[#f4f7fb]">CH 1 · 웨이브 1</span>
-        </div>
-        <div class="cyber-panel flex items-center gap-3 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold">
-          <span class="flex items-center text-[#ffd166]"><span class="res-gold-icon"></span><span id="goldText">0</span></span>
-          <span class="flex items-center text-[#a8c7e0]"><span class="res-scrap-icon"></span><span id="scrapText">0</span></span>
-        </div>
-      </div>
+    <!-- Left / Full Battlefield Stage -->
+    <main id="battlefieldWrap" class="relative flex-1 min-w-0 h-full overflow-hidden bg-[#0b101d]">
+      <!-- 2.5D Game Canvas -->
+      <canvas id="gameCanvas"></canvas>
 
-      <!-- Base HP Bar -->
-      <div class="cyber-panel flex items-center gap-2 rounded-xl px-3 py-1.5 w-64 sm:w-72">
-        <span class="text-[11px] font-bold text-[#94a3b8] shrink-0">기지 HP</span>
-        <div class="relative flex-1 h-3 rounded-full bg-[#0f172a] overflow-hidden border border-white/10">
-          <div id="baseHpFill" class="h-full bg-gradient-to-r from-[#22c55e] to-[#4ade80] transition-all duration-150" style="width: 100%;"></div>
-        </div>
-        <span id="baseHpText" class="text-[11px] font-bold text-[#e2e8f0] shrink-0">220/220</span>
-      </div>
+      <!-- Slim 2-Row Tactical Top HUD (Matches Clean Reference Hierarchy) -->
+      <header class="pointer-events-none absolute top-0 left-0 right-0 z-20 flex flex-col">
+        <!-- Row 1: Primary Bar (Always visible, 46px tall) -->
+        <div class="pointer-events-auto h-[46px] flex items-center gap-1.5 px-2 bg-[#0d1522]/95 border-b border-[#c4a860]/35 backdrop-blur-md">
+          <button id="waveBadgeBtn" type="button" class="tac-btn rounded-lg px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <span id="phaseDot" class="inline-block w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+            <span id="waveText" class="font-title text-sm sm:text-base text-[#f8fafc] whitespace-nowrap">W1</span>
+          </button>
 
-      <!-- Controls Hint + Weapon Badge + Version Badge -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <div class="hidden sm:block rounded-lg bg-[#0f172a]/85 border border-white/10 px-2.5 py-1 text-[11px] text-[#94a3b8]">
-          이동: WASD/방향키 · 자동사격: A · 풀자동: F
+          <div class="flex items-center gap-2 sm:gap-3 rounded-lg bg-[#09101b] border border-[#c4a860]/30 px-2 sm:px-2.5 py-1 text-xs sm:text-sm font-bold shrink-0">
+            <span class="flex items-center text-[#ffd166]"><span class="res-gold-icon"></span><span id="goldText">0</span></span>
+            <span class="flex items-center text-[#a8c7e0]"><span class="res-scrap-icon"></span><span id="scrapText">0</span></span>
+          </div>
+
+          <button id="speedBtn" type="button" class="tac-btn rounded-lg px-2 py-1 text-xs font-bold text-[#e2e8f0] shrink-0 cursor-pointer whitespace-nowrap" title="게임 배속 전환 (1x / 2x / 3x / 5x)">
+            1×
+          </button>
+
+          <!-- Live Status Ticker (Desktop & Wide Screens) -->
+          <div id="statusTicker" class="hidden sm:flex flex-1 min-w-0 items-center px-2 text-xs text-[#cbd5e1] truncate">
+            낮 정비 중 · 추천 강화 후 밤 웨이브를 시작하세요
+          </div>
+          <div class="sm:hidden flex-1"></div>
+
+          <!-- Top-right quick Management / Close Button -->
+          <button id="topMenuBtn" type="button" class="tac-btn rounded-lg px-2.5 py-1 text-xs font-bold text-[#e2be68] shrink-0 cursor-pointer whitespace-nowrap" title="전술 설정 / 관리 열기">
+            관리
+          </button>
         </div>
-        <button id="weaponTierBadge" class="pointer-events-auto cursor-pointer rounded-lg bg-[#2a2418]/95 border border-[#b48a3e] hover:border-[#ffd166] px-2.5 py-1 text-[11px] font-bold text-[#ffd166] transition-colors" title="클릭해서 무기고 열기">
-          🔫 리볼버 Lv.1 ▾
+
+        <!-- Row 2: Compact Tactical Meters & Quick Toggles -->
+        <div id="subHudRow" class="flex items-center justify-between gap-1.5 px-2 pt-1.5">
+          <!-- Left Meter: Turrets / Allies + Full Auto Pill -->
+          <div class="pointer-events-auto tac-bar flex items-center gap-2 rounded-lg px-2 py-1 min-w-0">
+            <div class="flex flex-col leading-tight">
+              <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-[#cbd5e1] whitespace-nowrap">
+                <span id="turretMeterText">포탑 0/4</span>
+                <span class="text-[#ff9ce0]" id="allyMeterText">동료 0</span>
+              </div>
+              <div class="w-16 sm:w-20 h-1.5 rounded-full bg-[#09101b] overflow-hidden mt-0.5 border border-white/10">
+                <div id="turretMeterFill" class="h-full bg-[#00d2ff] transition-all duration-150" style="width: 0%;"></div>
+              </div>
+            </div>
+            <button id="fullAutoBtn" type="button" class="tac-btn rounded-md px-2 py-1 text-[10px] sm:text-[11px] font-bold text-[#cbd5e1] whitespace-nowrap cursor-pointer" title="풀자동 모드 전환 (단축키 F)">
+              자동 OFF
+            </button>
+          </div>
+
+          <!-- Center Meter: Base HP Bar -->
+          <div class="tac-bar flex-1 max-w-[230px] flex flex-col justify-center rounded-lg px-2 py-1 min-w-[100px]">
+            <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold leading-tight">
+              <span class="text-[#cbd5e1]">기지</span>
+              <span id="baseHpText" class="text-[#e2e8f0] tabular-nums">100%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#09101b] overflow-hidden mt-0.5 border border-white/10">
+              <div id="baseHpFill" class="h-full bg-gradient-to-r from-[#22c55e] to-[#4ade80] transition-all duration-150" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Right Compact Pills: Auto-Fire & Tactical Popover -->
+          <div class="pointer-events-auto flex items-center gap-1 shrink-0">
+            <button id="autoFireBtn" type="button" class="tac-btn tac-btn-cyan rounded-lg px-2 py-1.5 text-[10px] sm:text-[11px] font-bold whitespace-nowrap cursor-pointer">
+              사격 ON
+            </button>
+            <button id="tacticalBtn" type="button" class="tac-btn rounded-lg px-2 py-1.5 text-[10px] sm:text-[11px] font-bold text-[#e2be68] whitespace-nowrap cursor-pointer">
+              전술
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tactical Quick Popover (Zoom, Camera, Sound, Joystick, Version, Reset) -->
+      <div id="tacticalPopover" class="hidden absolute top-[92px] right-2 z-40 w-56 tac-bar rounded-xl p-2.5 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between pb-1 border-b border-white/10">
+          <span class="text-xs font-bold text-[#e2be68]">전술 제어 · <span id="versionBadge" class="text-[#7be8ff]">v0.0.1.6</span></span>
+          <button id="closeTacticalBtn" type="button" class="text-xs font-bold text-[#94a3b8] hover:text-white px-1 cursor-pointer">✕</button>
+        </div>
+        <button id="camModeBtn" type="button" class="tac-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#7be8ff] cursor-pointer">
+          🎥 시야: 기본
         </button>
-        <div id="versionBadge" class="rounded-lg bg-[#0e1f33]/90 border border-[#00d2ff]/60 px-2 py-1 text-[11px] font-bold text-[#7be8ff]">
-          v0.0.1.2
+        <div class="grid grid-cols-3 gap-1 items-center">
+          <button id="zoomOutBtn" type="button" class="tac-btn rounded-lg py-1.5 text-xs font-bold text-[#e2e8f0] cursor-pointer">🔍-</button>
+          <span id="zoomPctText" class="text-center text-[11px] font-bold text-[#cbd5e1]">152%</span>
+          <button id="zoomInBtn" type="button" class="tac-btn rounded-lg py-1.5 text-xs font-bold text-[#e2e8f0] cursor-pointer">🔍+</button>
         </div>
-        <div id="allyCountBadge" class="hidden rounded-lg bg-[#1d1633]/90 border border-[#ff5cc8]/60 px-2 py-1 text-[11px] font-bold text-[#ff9ce0]">
-          동료 0
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Control Buttons -->
-    <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
-      <button id="fullAutoBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#cbd5e1]">
-        🤖 풀자동 OFF
-      </button>
-      <button id="autoFireBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#7be8ff] border-[#00d2ff]/60">
-        🎯 자동사격 ON
-      </button>
-      <button id="speedBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#e2e8f0]">
-        ⏩ 1x
-      </button>
-      <button id="camModeBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#7be8ff] border-[#00d2ff]/50">
-        🎥 시야: 기본
-      </button>
-      <div class="flex items-center gap-1">
-        <button id="zoomOutBtn" class="matte-btn rounded-lg px-2 py-1.5 text-xs font-bold text-[#e2e8f0]" title="화면 축소">
-          🔍-
+        <button id="soundBtn" type="button" class="tac-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#e2e8f0] cursor-pointer">
+          🔊 음향 ON
         </button>
-        <button id="zoomInBtn" class="matte-btn rounded-lg px-2 py-1.5 text-xs font-bold text-[#e2e8f0]" title="화면 확대">
-          🔍+
+        <button id="joystickToggleBtn" type="button" class="tac-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#cbd5e1] cursor-pointer">
+          🕹️ 스틱: 자동
+        </button>
+        <button id="resetBtn" type="button" class="tac-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#fca5a5] border-[#ef4444]/40 cursor-pointer">
+          ↺ 진행 초기화
         </button>
       </div>
-      <button id="soundBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#e2e8f0]">
-        🔊 음향 ON
-      </button>
-      <button id="resetBtn" class="matte-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#fca5a5] border-[#ef4444]/40">
-        ↺ 초기화
-      </button>
-    </div>
-  </header>
 
-  <!-- Full Auto Status Pill -->
-  <div id="fullAutoPill" class="pointer-events-none hidden fixed top-24 right-3 z-20 rounded-lg bg-[#0d2238]/90 border border-[#00f0ff]/60 px-3 py-1 text-[11px] font-bold text-[#7be8ff] shadow-lg">
-    🤖 풀자동: 대기 중
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toastBox" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-40 opacity-0 transition-opacity duration-200 rounded-xl bg-[#0f172a]/95 border border-[#00f0ff]/70 px-4 py-2 text-xs sm:text-sm font-bold text-[#e0f7ff] shadow-xl">
-  </div>
-
-  <!-- Start Wave Floating CTA (Day Only) -->
-  <div id="startWaveWrap" class="fixed bottom-[178px] sm:bottom-[184px] left-1/2 -translate-x-1/2 z-20">
-    <button id="startWaveBtn" class="start-wave-btn cursor-pointer rounded-2xl px-6 py-2.5 font-title text-base sm:text-lg text-[#1a1205] tracking-wide">
-      🌙 밤 시작 (웨이브 1)
-    </button>
-  </div>
-
-  <!-- Bottom Upgrade & Management Dock -->
-  <section id="bottomDock" class="fixed bottom-0 left-0 right-0 z-20 p-2 sm:p-2.5">
-    <div class="cyber-panel mx-auto max-w-6xl rounded-2xl p-2 sm:p-2.5">
-      <!-- Tabs & Armory Button -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-tab="duck" class="tab-btn matte-btn rounded-lg px-3 py-1 text-xs font-bold text-[#7be8ff] border-[#00d2ff]/70">
-            🔫 메카 무장
-          </button>
-          <button data-tab="turret" id="turretTabBtn" class="tab-btn matte-btn rounded-lg px-3 py-1 text-xs font-bold text-[#cbd5e1]">
-            🏗️ 방어 포탑 (0/4)
-          </button>
-          <button data-tab="base" class="tab-btn matte-btn rounded-lg px-3 py-1 text-xs font-bold text-[#cbd5e1]">
-            🛡️ 기지 정비
-          </button>
-          <button id="openArmoryBtn" class="matte-btn rounded-lg px-3 py-1 text-xs font-bold text-[#ffd166] border-[#f59e0b]/60">
-            🔫 무기고 (총기 선택)
-          </button>
-        </div>
-        <span id="dockHintText" class="hidden md:inline text-[11px] text-[#94a3b8]">
-          기지 단독 시작 · 고철로 포탑 슬롯 해금 · 웨이브 클리어 시 동료 영입 가능
-        </span>
+      <!-- Subtle Performance Badge (Matches clean tactical readout) -->
+      <div id="fpsPill" class="pointer-events-none hidden sm:flex absolute left-3 bottom-3 z-10 rounded-md bg-[#09101b]/75 border border-white/10 px-2 py-0.5 text-[10px] font-bold text-[#94a3b8] tabular-nums">
+        60 FPS
       </div>
 
-      <!-- Scrollable Cards Container -->
-      <div id="upgradeList" class="custom-scroll flex items-stretch gap-2 overflow-x-auto pb-1"></div>
-    </div>
-  </section>
-
-  <!-- Armory Modal (Weapon Selection & Individual Levels) -->
-  <div id="armoryModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
-    <div class="cyber-panel w-full max-w-3xl max-h-[86vh] flex flex-col rounded-2xl p-4 sm:p-5">
-      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3">
-        <div>
-          <h2 class="font-title text-xl sm:text-2xl text-[#ffd166]">🔫 사이버 무기고</h2>
-          <p class="text-xs text-[#94a3b8] mt-0.5">각 총기를 목표 레벨까지 강화하면 다음 총기가 해금됩니다. (수동: 직접 선택 / 풀자동: 자동 교체)</p>
-        </div>
-        <button id="closeArmoryBtn" class="matte-btn rounded-lg px-3 py-1.5 text-xs font-bold text-[#e2e8f0]">✕ 닫기</button>
+      <!-- Toast Notification -->
+      <div id="toastBox" class="pointer-events-none absolute top-[102px] left-1/2 -translate-x-1/2 z-40 opacity-0 transition-opacity duration-200 rounded-xl bg-[#0b1322]/95 border border-[#00f0ff]/75 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#e0f7ff] shadow-xl text-center max-w-[90%]">
       </div>
-      <div id="armoryList" class="custom-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1"></div>
-    </div>
+
+      <!-- Mobile Virtual Touch Joystick -->
+      <div id="mobileJoystickWrap" class="md:hidden absolute left-3 bottom-3.5 z-20 select-none transition-opacity duration-150">
+        <div id="joyBase" class="joy-base relative flex items-center justify-center">
+          <div class="joy-tick" style="top: 8px;"></div>
+          <div class="joy-tick" style="bottom: 8px;"></div>
+          <div class="joy-tick" style="left: 8px;"></div>
+          <div class="joy-tick" style="right: 8px;"></div>
+          <div id="joyKnob" class="joy-knob absolute"></div>
+        </div>
+      </div>
+
+      <!-- Floating Right-Side Popup Menu Rail -->
+      <nav id="sideMenuRail" class="p-1.5 flex flex-col gap-1.5" aria-label="전술 메뉴">
+        <div class="text-center text-[9px] font-bold tracking-widest text-[#e2be68]/85 leading-none pt-0.5 pb-0.5 select-none">
+          메뉴
+        </div>
+
+        <button id="battleActionBtn" type="button" class="tac-btn-wave relative rounded-xl h-[50px] w-full flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0">
+          <span id="battleActionIcon" class="text-base leading-none">🌙</span>
+          <span id="battleActionLabel" class="text-[10px] font-bold leading-none whitespace-nowrap">밤 시작</span>
+        </button>
+
+        <div class="h-px bg-white/10 mx-1 my-0.5 shrink-0"></div>
+
+        <button type="button" data-tab="duck" class="nav-tab-btn tac-btn relative rounded-xl h-[46px] w-full flex flex-col items-center justify-center gap-0.5 text-[#cbd5e1] cursor-pointer shrink-0">
+          <span class="text-base leading-none">🔫</span>
+          <span class="text-[10px] font-bold leading-none">무장</span>
+          <span data-dot="duck" class="tab-dot hidden bg-[#ffd166]"></span>
+        </button>
+
+        <button type="button" data-tab="turret" class="nav-tab-btn tac-btn relative rounded-xl h-[46px] w-full flex flex-col items-center justify-center gap-0.5 text-[#cbd5e1] cursor-pointer shrink-0">
+          <span class="text-base leading-none">🏗️</span>
+          <span class="text-[10px] font-bold leading-none">포탑</span>
+          <span data-dot="turret" class="tab-dot hidden bg-[#00f0ff]"></span>
+        </button>
+
+        <button type="button" data-tab="base" class="nav-tab-btn tac-btn relative rounded-xl h-[46px] w-full flex flex-col items-center justify-center gap-0.5 text-[#cbd5e1] cursor-pointer shrink-0">
+          <span class="text-base leading-none">🛡️</span>
+          <span class="text-[10px] font-bold leading-none">기지</span>
+          <span data-dot="base" class="tab-dot hidden bg-[#4ade80]"></span>
+        </button>
+
+        <button type="button" data-tab="armory" class="nav-tab-btn tac-btn relative rounded-xl h-[46px] w-full flex flex-col items-center justify-center gap-0.5 text-[#fde68a] cursor-pointer shrink-0">
+          <span class="text-base leading-none">🧰</span>
+          <span class="text-[10px] font-bold leading-none">무기고</span>
+          <span data-dot="armory" class="tab-dot hidden bg-[#ff5cc8]"></span>
+        </button>
+      </nav>
+
+      <!-- Floating Compact Quick-Upgrade & Wave Progress Pill -->
+      <div id="floatingQuickBar" class="flex flex-col overflow-hidden">
+        <!-- Slim Wave Progress Bar (Top edge on desktop/tablet) -->
+        <div id="waveProgressStrip" class="hidden sm:flex items-center gap-2 px-2.5 py-1 border-b border-white/10 bg-[#09101b]/55 text-[10px] font-bold">
+          <span class="text-[#7be8ff] shrink-0">기지</span>
+          <div class="relative flex-1 h-1.5 rounded-full bg-[#131d30] border border-white/10 overflow-hidden">
+            <div id="waveProgressFill" class="h-full bg-gradient-to-r from-[#0284c7] to-[#e2be68] transition-all duration-200" style="width: 0%;"></div>
+          </div>
+          <span id="waveProgressText" class="text-[#cbd5e1] shrink-0 tabular-nums">정비 중</span>
+        </div>
+
+        <!-- Equipped Weapon Chip + One-Tap Recommended Upgrade -->
+        <div class="flex items-center gap-1.5 p-1.5">
+          <button id="weaponQuickBtn" type="button" class="tac-btn rounded-xl px-2 py-1.5 flex items-center gap-1.5 shrink-0 cursor-pointer max-w-[138px]">
+            <span id="weaponQuickIcon" class="text-base leading-none">🔫</span>
+            <div class="flex flex-col leading-none text-left min-w-0">
+              <span id="weaponQuickName" class="text-[11px] font-bold text-[#f8fafc] truncate">리볼버</span>
+              <span id="weaponQuickLv" class="text-[9px] font-bold text-[#7be8ff] mt-0.5 whitespace-nowrap">Lv.1</span>
+            </div>
+          </button>
+          <button id="quickBuyBtn" type="button" class="tac-btn tac-btn-cyan flex-1 min-w-0 rounded-xl py-2 px-2.5 text-xs font-bold truncate cursor-pointer">
+            추천 강화
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Docked Side Panel on Desktop (>= 900px) / Full Structured Sheet on Mobile (< 900px) -->
+    <aside id="sidePanel" class="hidden tac-panel flex flex-col overflow-hidden">
+      <!-- Panel Header -->
+      <div class="h-[48px] px-3 flex items-center justify-between gap-2 bg-[#0b1320] border-b border-[#c4a860]/35 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="panelTitle" class="font-title text-lg text-[#f8fafc] truncate">전술 정비소</h2>
+          <span id="panelSubtitle" class="rounded bg-[#1a283d] border border-[#00d2ff]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#7be8ff] shrink-0">무장</span>
+        </div>
+        <button id="closePanelBtn" type="button" class="tac-btn rounded-lg w-8 h-8 flex items-center justify-center text-sm font-bold text-[#cbd5e1] cursor-pointer" title="패널 닫기">
+          ✕
+        </button>
+      </div>
+
+      <!-- 6-Tab Sub-Navigation Strip (Matches Reference Icon Strip) -->
+      <div class="grid grid-cols-6 gap-1 p-2 bg-[#0e1726] border-b border-white/10 shrink-0">
+        <button type="button" data-tab="duck" class="panel-tab-btn tac-btn relative rounded-lg py-1.5 flex flex-col items-center gap-0.5 text-[#cbd5e1] cursor-pointer">
+          <span class="text-sm leading-none">🔫</span>
+          <span class="text-[10px] font-bold">무장</span>
+          <span data-dot="duck" class="tab-dot hidden bg-[#ffd166]"></span>
+        </button>
+        <button type="button" data-tab="turret" class="panel-tab-btn tac-btn relative rounded-lg py-1.5 flex flex-col items-center gap-0.5 text-[#cbd5e1] cursor-pointer">
+          <span class="text-sm leading-none">🏗️</span>
+          <span class="text-[10px] font-bold">포탑</span>
+          <span data-dot="turret" class="tab-dot hidden bg-[#00f0ff]"></span>
+        </button>
+        <button type="button" data-tab="base" class="panel-tab-btn tac-btn relative rounded-lg py-1.5 flex flex-col items-center gap-0.5 text-[#cbd5e1] cursor-pointer">
+          <span class="text-sm leading-none">🛡️</span>
+          <span class="text-[10px] font-bold">기지</span>
+          <span data-dot="base" class="tab-dot hidden bg-[#4ade80]"></span>
+        </button>
+        <button type="button" data-tab="armory" class="panel-tab-btn tac-btn relative rounded-lg py-1.5 flex flex-col items-center gap-0.5 text-[#cbd5e1] cursor-pointer">
+          <span class="text-sm leading-none">🧰</span>
+          <span class="text-[10px] font-bold">무기고</span>
+          <span data-dot="armory" class="tab-dot hidden bg-[#ff5cc8]"></span>
+        </button>
+        <button type="button" data-tab="ally" class="panel-tab-btn tac-btn relative rounded-lg py-1.5 flex flex-col items-center gap-0.5 text-[#cbd5e1] cursor-pointer">
+          <span class="text-sm leading-none">🦊</span>
+          <span class="text-[10px] font-bold">동료</span>
+        </button>
+        <button type="button" data-tab="manage" class="panel-tab-btn tac-btn relative rounded-lg py-1.5 flex flex-col items-center gap-0.5 text-[#cbd5e1] cursor-pointer">
+          <span class="text-sm leading-none">⚙️</span>
+          <span class="text-[10px] font-bold">관리</span>
+        </button>
+      </div>
+
+      <!-- Resource Summary Strip -->
+      <div class="grid grid-cols-2 gap-2 px-3 py-2 bg-[#0a111d] border-b border-white/10 shrink-0">
+        <div class="flex items-center justify-between rounded-lg bg-[#111b2c] border border-white/10 px-2.5 py-1.5">
+          <span class="flex items-center text-[11px] font-bold text-[#94a3b8]"><span class="res-gold-icon"></span>골드</span>
+          <span id="panelGoldText" class="text-xs sm:text-sm font-bold text-[#ffd166] tabular-nums">0G</span>
+        </div>
+        <div class="flex items-center justify-between rounded-lg bg-[#111b2c] border border-white/10 px-2.5 py-1.5">
+          <span class="flex items-center text-[11px] font-bold text-[#94a3b8]"><span class="res-scrap-icon"></span>고철</span>
+          <span id="panelScrapText" class="text-xs sm:text-sm font-bold text-[#a8c7e0] tabular-nums">0S</span>
+        </div>
+      </div>
+
+      <!-- Bulk Upgrade Selector (+1 / +10 / MAX) — shown on duck/base tabs -->
+      <div id="bulkBuyBar" class="flex items-center justify-between gap-2 px-3 py-2 bg-[#0f1827] border-b border-white/10 shrink-0">
+        <span class="text-[11px] font-bold text-[#94a3b8]">강화 단위</span>
+        <div class="grid grid-cols-3 gap-1 w-44">
+          <button type="button" data-buy="1" class="buy-mode-btn tac-btn rounded-md py-1 text-xs font-bold cursor-pointer">+1</button>
+          <button type="button" data-buy="10" class="buy-mode-btn tac-btn rounded-md py-1 text-xs font-bold cursor-pointer">+10</button>
+          <button type="button" data-buy="MAX" class="buy-mode-btn tac-btn rounded-md py-1 text-xs font-bold cursor-pointer">MAX</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Vertical Card List Body -->
+      <div id="panelList" class="custom-scroll flex-1 overflow-y-auto p-2.5 flex flex-col gap-2"></div>
+
+      <!-- Panel Footer Status Line -->
+      <div class="px-3 py-2 bg-[#0a111d] border-t border-white/10 flex items-center justify-between text-[11px] shrink-0">
+        <span id="panelFooterStatus" class="text-[#94a3b8] truncate">전투 준비 중</span>
+        <span class="text-[#7be8ff] font-bold shrink-0">v0.0.1.6</span>
+      </div>
+    </aside>
   </div>
 
   <!-- Wave Clear Skill / Ally Selection Modal -->
   <div id="skillModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-    <div class="cyber-panel w-full max-w-2xl rounded-2xl p-5 text-center">
+    <div class="tac-bar w-full max-w-2xl rounded-2xl p-5 text-center border-[#c4a860]/60">
       <div class="text-xs font-bold text-[#7be8ff] tracking-widest uppercase mb-1">WAVE CLEAR</div>
       <h2 class="font-title text-2xl sm:text-3xl text-[#ffd166] mb-1">전술 모듈 선택</h2>
       <p id="waveRewardText" class="text-xs sm:text-sm text-[#cbd5e1] mb-4">웨이브 보상: 골드 +0, 고철 +0</p>
@@ -262,27 +554,27 @@
 
   <!-- Reset Confirm Modal -->
   <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="cyber-panel w-full max-w-sm rounded-2xl p-5 text-center">
+    <div class="tac-bar w-full max-w-sm rounded-2xl p-5 text-center border-[#ef4444]/60">
       <h3 class="font-title text-xl text-[#fca5a5] mb-2">진행 상황 초기화</h3>
       <p class="text-xs sm:text-sm text-[#cbd5e1] mb-5">모든 골드, 고철, 총기, 포탑, 동료 및 웨이브 기록을 초기화하고 0원·기지 단독 상태로 다시 시작할까요?</p>
       <div class="flex items-center justify-center gap-2.5">
-        <button id="cancelResetBtn" class="matte-btn flex-1 rounded-xl py-2.5 text-xs font-bold text-[#e2e8f0]">취소</button>
-        <button id="confirmResetBtn" class="matte-btn flex-1 rounded-xl py-2.5 text-xs font-bold text-[#fecaca] border-[#ef4444]/70">초기화 실행</button>
+        <button id="cancelResetBtn" type="button" class="tac-btn flex-1 rounded-xl py-2.5 text-xs font-bold text-[#e2e8f0] cursor-pointer">취소</button>
+        <button id="confirmResetBtn" type="button" class="tac-btn flex-1 rounded-xl py-2.5 text-xs font-bold text-[#fecaca] border-[#ef4444]/70 cursor-pointer">초기화 실행</button>
       </div>
     </div>
   </div>
 
   <!-- Game Over Modal -->
   <div id="gameOverModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="cyber-panel w-full max-w-sm rounded-2xl p-6 text-center">
+    <div class="tac-bar w-full max-w-sm rounded-2xl p-6 text-center border-[#ef4444]/60">
       <div class="text-4xl mb-2">💥</div>
       <h2 class="font-title text-2xl text-[#f87171] mb-2">기지 방어선 붕괴</h2>
       <p id="gameOverStats" class="text-xs sm:text-sm text-[#cbd5e1] mb-5">웨이브 1에서 기지가 파괴되었습니다.</p>
       <div class="flex flex-col gap-2">
-        <button id="retryWaveBtn" class="start-wave-btn rounded-xl py-2.5 font-title text-base text-[#1a1205]">
+        <button id="retryWaveBtn" type="button" class="tac-btn-wave rounded-xl py-2.5 font-title text-base cursor-pointer">
           🔄 현재 웨이브 재도전 (HP 복구)
         </button>
-        <button id="fullRestartBtn" class="matte-btn rounded-xl py-2.5 text-xs font-bold text-[#fca5a5]">
+        <button id="fullRestartBtn" type="button" class="tac-btn rounded-xl py-2.5 text-xs font-bold text-[#fca5a5] cursor-pointer">
           ↺ 처음부터 완전히 새로 시작
         </button>
       </div>
@@ -296,10 +588,11 @@
     // =========================================================================
     // 1. CONSTANTS & WORLD CONFIGURATION
     // =========================================================================
+    const VERSION = 'v0.0.1.6';
     const SAVE_KEY = 'mecha_raccoon_scrap_defense_v0008';
     const WORLD_W = 1760;
     const WORLD_H = 1120;
-    const Y_SQUASH = 0.62; // Deeper isometric/quarter-view foreshortening for strong 3D diorama depth
+    const Y_SQUASH = 0.62;
     const BASE_RADIUS = 62;
     const MAX_ACTIVE_ENEMIES = 65;
 
@@ -309,9 +602,9 @@
     // 4 Defense Turret Slots around Base (Locked & hidden at start)
     const TURRET_SLOTS = [
       { id: 0, name: '북서 포탑', x: -175, y: -118 },
-      { id: 1, name: '북동 포탑', x: 175, y: -118 },
-      { id: 2, name: '남서 포탑', x: -175, y: 118 },
-      { id: 3, name: '남동 포탑', x: 175, y: 118 }
+      { id: 1, name: '북동 포탑', x:  175, y: -118 },
+      { id: 2, name: '남서 포탑', x: -175, y:  118 },
+      { id: 3, name: '남동 포탑', x:  175, y:  118 }
     ];
 
     const TURRET_TYPES = {
@@ -320,7 +613,13 @@
       cryo:    { name: '냉각 레이저', icon: '❄️', desc: '적 이동 속도를 크게 둔화', color: '#7be8ff' }
     };
 
-    // 7 Weapon Tiers with distinct tempo, recoil, pellets, visual style, and unlock levels
+    const ALLY_META = [
+      { id: 'fox',  icon: '🦊', name: '사이버 여우', role: '관통 저격수', color: '#ff5cc8', desc: '체력이 높은 적을 우선 노려 관통 네온 저격탄을 발사합니다.' },
+      { id: 'bear', icon: '🐻', name: '중장갑 곰',   role: '전방 산탄 호위', color: '#ffb347', desc: '메카 라쿤 앞쪽을 지키며 넉백 산탄으로 적을 밀어냅니다.' },
+      { id: 'owl',  icon: '🦉', name: '네온 올빼미', role: '지원 비행 드론', color: '#00f0ff', desc: '주변을 빠르게 선회하며 플라즈마 연사로 엄호합니다.' }
+    ];
+
+    // 7 Weapon Tiers with distinct tempo, recoil, pellets, visuals & unlock levels
     const WEAPON_TIERS = [
       {
         id: 'revolver', name: '리볼버', icon: '🔫', style: 'revolver',
@@ -373,7 +672,7 @@
       }
     ];
 
-    // 4 Corner Multi-story Cyberpunk Buildings (Spaciously placed in expanded district)
+    // 4 Corner Multi-story Cyberpunk Buildings
     const CYBER_BUILDINGS = [
       { x: -490, y: -295, w: 148, h: 74, neon: '#00f0ff', accent: '#ff5cc8', label: '고철·24시', winColor: '#ff5cc8' },
       { x:  490, y: -295, w: 148, h: 74, neon: '#ff5cc8', accent: '#00f0ff', label: '네온·수리', winColor: '#00f0ff' },
@@ -381,7 +680,7 @@
       { x:  490, y:  295, w: 148, h: 74, neon: '#ffd166', accent: '#00f0ff', label: '위험·구역', winColor: '#7be8ff' }
     ];
 
-    // Foreground & Rim 3D Low-Poly Cyber Pylons & Gate Pillars (frames the expanded 3D fortress)
+    // Rim 3D Low-Poly Cyber Pylons & Gate Pillars
     const RIM_PYLONS = [
       { x: -690, y:  360, w: 54, d: 44, h: 68, neon: '#00f0ff', type: 'monolith' },
       { x: -340, y:  430, w: 46, d: 38, h: 52, neon: '#ff5cc8', type: 'crate' },
@@ -391,11 +690,10 @@
       { x:  690, y: -360, w: 52, d: 42, h: 64, neon: '#00f0ff', type: 'monolith' },
       { x: -245, y: -445, w: 44, d: 36, h: 48, neon: '#ffd166', type: 'crate' },
       { x:  245, y: -445, w: 44, d: 36, h: 48, neon: '#ff5cc8', type: 'crate' },
-      // 4-Way Neon Alley Gate Pillars
-      { x: -720, y: -96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
-      { x: -720, y:  96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
-      { x:  720, y: -96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
-      { x:  720, y:  96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
+      { x: -720, y:  -96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
+      { x: -720, y:   96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
+      { x:  720, y:  -96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
+      { x:  720, y:   96, w: 36, d: 34, h: 62, neon: '#00f0ff', type: 'monolith' },
       { x: -102, y: -465, w: 36, d: 34, h: 62, neon: '#ff5cc8', type: 'monolith' },
       { x:  102, y: -465, w: 36, d: 34, h: 62, neon: '#ff5cc8', type: 'monolith' },
       { x: -102, y:  465, w: 36, d: 34, h: 62, neon: '#ff5cc8', type: 'monolith' },
@@ -406,19 +704,19 @@
     // 2. SYNTHESIZED SOUND ENGINE (Web Audio API — No External URLs)
     // =========================================================================
     const Sound = (() => {
-      let ctx = null;
+      let ac = null;
       let muted = false;
 
       function ensure() {
         if (muted) return null;
-        if (!ctx) {
+        if (!ac) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) ctx = new AC();
+          if (AC) ac = new AC();
         }
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
+        if (ac && ac.state === 'suspended') {
+          ac.resume().catch(() => {});
         }
-        return ctx;
+        return ac;
       }
 
       function playTone(freqStart, freqEnd, dur, type, vol) {
@@ -526,27 +824,60 @@
     }
 
     // =========================================================================
-    // 4. UPGRADE FORMULAS & WEAPON HELPERS
+    // 4. UPGRADE FORMULAS, BULK CALCULATOR & WEAPON HELPERS
     // =========================================================================
+    const costAt = {
+      dmg:    (lv) => Math.round(35 * Math.pow(1.42, lv - 1)),
+      rate:   (lv) => Math.round(45 * Math.pow(1.48, lv - 1)),
+      multi:  (lv) => Math.round(140 * Math.pow(2.1, lv - 1)),
+      pierce: (lv) => Math.round(110 * Math.pow(1.85, lv - 1)),
+      crit:   (lv) => Math.round(70 * Math.pow(1.55, lv - 1)),
+      baseHp: (lv) => Math.round(65 * Math.pow(1.45, lv - 1)),
+      baseTesla: (lv) => Math.round(90 * Math.pow(1.65, lv)),
+      baseRegen: (lv) => Math.round(75 * Math.pow(1.6, lv)),
+      weaponLv: (tierIdx, lv) => Math.round((30 + tierIdx * 35) * Math.pow(1.38, lv - 1))
+    };
+
     const upgradeCost = {
-      dmg:    () => Math.round(35 * Math.pow(1.42, state.dmgLv - 1)),
-      rate:   () => Math.round(45 * Math.pow(1.48, state.rateLv - 1)),
-      multi:  () => Math.round(140 * Math.pow(2.1, state.multiLv - 1)),
-      pierce: () => Math.round(110 * Math.pow(1.85, state.pierceLv - 1)),
-      crit:   () => Math.round(70 * Math.pow(1.55, state.critLv - 1)),
-      baseHp: () => Math.round(65 * Math.pow(1.45, state.baseLv - 1)),
-      baseTesla: () => Math.round(90 * Math.pow(1.65, state.baseTeslaLv || 0)),
-      baseRegen: () => Math.round(75 * Math.pow(1.6, state.baseRegenLv || 0)),
+      dmg:    () => costAt.dmg(state.dmgLv),
+      rate:   () => costAt.rate(state.rateLv),
+      multi:  () => costAt.multi(state.multiLv),
+      pierce: () => costAt.pierce(state.pierceLv),
+      crit:   () => costAt.crit(state.critLv),
+      baseHp: () => costAt.baseHp(state.baseLv),
+      baseTesla: () => costAt.baseTesla(state.baseTeslaLv || 0),
+      baseRegen: () => costAt.baseRegen(state.baseRegenLv || 0),
       repair: () => Math.max(15, Math.round((state.baseMaxHp - state.baseHp) * 0.35)),
-      weaponLv: (tierIdx) => {
-        const lv = state.weaponLevels[tierIdx] || 1;
-        const base = 30 + tierIdx * 35;
-        return Math.round(base * Math.pow(1.38, lv - 1));
-      },
+      weaponLv: (tierIdx) => costAt.weaponLv(tierIdx, state.weaponLevels[tierIdx] || 1),
       unlockSlot: (unlockedCount) => [25, 60, 110, 180][unlockedCount] || 999,
       turretInstall: () => 20,
       turretUpgrade: (lv) => Math.round(25 * Math.pow(1.55, lv - 1))
     };
+
+    function calcBulkUpgrade(fn, currentLv, budget, mode) {
+      if (mode === '1') {
+        const c = fn(currentLv);
+        return { count: 1, totalCost: c, canAfford: budget >= c };
+      }
+      if (mode === '10') {
+        let sum = 0;
+        for (let i = 0; i < 10; i++) sum += fn(currentLv + i);
+        return { count: 10, totalCost: sum, canAfford: budget >= sum };
+      }
+      // MAX mode
+      let sum = 0;
+      let count = 0;
+      while (count < 100) {
+        const nextC = fn(currentLv + count);
+        if (sum + nextC > budget) break;
+        sum += nextC;
+        count++;
+      }
+      if (count === 0) {
+        return { count: 1, totalCost: fn(currentLv), canAfford: false };
+      }
+      return { count, totalCost: sum, canAfford: true };
+    }
 
     function getCurrentWeapon() {
       return WEAPON_TIERS[state.weaponTier] || WEAPON_TIERS[0];
@@ -561,8 +892,7 @@
       if (state.ownedWeapons.includes(tierIdx)) return true;
       const prevIdx = tierIdx - 1;
       if (!state.ownedWeapons.includes(prevIdx)) return false;
-      const reqLv = WEAPON_TIERS[tierIdx].reqPrevLv;
-      return getWeaponLevel(prevIdx) >= reqLv;
+      return getWeaponLevel(prevIdx) >= WEAPON_TIERS[tierIdx].reqPrevLv;
     }
 
     function hasAnyBuyableWeapon() {
@@ -597,28 +927,46 @@
     // =========================================================================
     // 5. RUNTIME ENTITIES & CONTROLS
     // =========================================================================
+    const battlefieldWrap = document.getElementById('battlefieldWrap');
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    let stageW = window.innerWidth;
+    let stageH = window.innerHeight;
     let viewScale = 1;
     let viewOffsetX = 0;
     let viewOffsetY = 0;
     let baseFitScale = 1;
-    let camMode = 'close'; // 'close' (immersive 2.5D follow) | 'wide' (tactical full view)
+    let camMode = 'close';
     const cam = { x: 0, y: 20, zoom: 1.52, targetZoom: 1.52 };
 
     let phase = 'day'; // 'day' | 'night' | 'gameover'
     let activeTab = 'duck';
+    let panelOpen = false;
+    let buyMode = '1'; // '1' | '10' | 'MAX'
     let autoFire = true;
     let fullAuto = false;
-    let gameSpeed = 1;
+    const SPEED_STEPS = [1, 2, 3, 5];
+    let speedIndex = 0;
+    let gameSpeed = SPEED_STEPS[0];
+    let joyMode = 'auto'; // 'auto' | 'on' | 'off'
+    let aimTouchId = null;
+    let lastPanelSig = '';
+    let toastTimer = null;
+    let tacticalOpen = false;
 
     let fullAutoStage = 'idle';
     let fullAutoTimer = 0;
     let fullAutoStatusText = '대기 중';
 
+    let waveTotalEnemies = 0;
+    let fpsDisplay = 60;
+    let fpsAccum = 0;
+    let fpsFrames = 0;
+
     const keys = {};
     const pointer = { down: false, worldX: 0, worldY: 0, screenX: 0, screenY: 0 };
+    const joy = { active: false, usingMouse: false, touchId: null, vx: 0, vy: 0, maxR: 30 };
 
     const duck = {
       x: 0,
@@ -646,7 +994,6 @@
     let screenShake = 0;
     let nextEnemyId = 1;
 
-    // Skill modal & Full Auto card picking refs
     let autoSkillCardsRef = [];
     let autoSkillButtonsRef = [];
     let autoSkillTargetIdx = -1;
@@ -727,21 +1074,25 @@
     }
 
     // =========================================================================
-    // 7. COORDINATE PROJECTION & CANVAS RESIZE
+    // 7. COORDINATE PROJECTION, CAMERA PARALLAX & TOAST (RESTORED!)
     // =========================================================================
     function resizeCanvas() {
+      const rect = battlefieldWrap ? battlefieldWrap.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
+      stageW = Math.max(200, Math.floor(rect.width));
+      stageH = Math.max(200, Math.floor(rect.height));
+      canvas.width = Math.floor(stageW * dpr);
+      canvas.height = Math.floor(stageH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const usableH = Math.max(280, h - 185);
-      baseFitScale = Math.min(w / (WORLD_W * 0.98), usableH / (WORLD_H * Y_SQUASH * 1.12));
+      const isMobile = stageW < 640;
+      const topReserve = 92;
+      const dockReserve = isMobile ? 64 : 68;
+      const usableH = Math.max(220, stageH - topReserve - dockReserve);
+      baseFitScale = Math.min(stageW / (WORLD_W * (isMobile ? 0.72 : 0.96)), usableH / (WORLD_H * Y_SQUASH * 1.12));
       viewScale = baseFitScale * cam.zoom;
-      viewOffsetX = w * 0.5;
-      viewOffsetY = Math.max(h * 0.44, 72 + usableH * 0.48);
+      viewOffsetX = stageW * 0.5;
+      viewOffsetY = topReserve + usableH * 0.48;
     }
 
     function worldToScreen(wx, wy) {
@@ -752,72 +1103,364 @@
     }
 
     function screenToWorld(sx, sy) {
+      const safeScale = Math.max(0.01, viewScale);
       return {
-        x: (sx - viewOffsetX) / viewScale + cam.x,
-        y: (sy - viewOffsetY) / (Y_SQUASH * viewScale) + cam.y
+        x: cam.x + (sx - viewOffsetX) / safeScale,
+        y: cam.y + (sy - viewOffsetY) / (Y_SQUASH * safeScale)
       };
     }
 
     function getPerspX(screenX) {
-      const w = window.innerWidth || 1280;
-      return Math.max(-0.34, Math.min(0.34, (screenX - w * 0.5) / (w * 1.35)));
+      const halfW = Math.max(1, stageW * 0.5);
+      return Math.max(-0.22, Math.min(0.22, ((screenX - halfW) / halfW) * -0.18));
     }
 
-    // =========================================================================
-    // 8. UI RENDERING, TOASTS & ARMORY / SKILL MODALS
-    // =========================================================================
-    let toastTimer = null;
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       if (!box) return;
       box.textContent = msg;
-      box.style.opacity = '1';
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { box.style.opacity = '0'; }, 2200);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2200);
     }
 
     function updateFullAutoBadge() {
       const btn = document.getElementById('fullAutoBtn');
-      const pill = document.getElementById('fullAutoPill');
       if (btn) {
-        btn.textContent = fullAuto ? '🤖 풀자동 ON' : '🤖 풀자동 OFF';
-        btn.classList.toggle('text-[#7be8ff]', fullAuto);
-        btn.classList.toggle('border-[#00f0ff]/70', fullAuto);
+        btn.textContent = fullAuto ? '자동 ON' : '자동 OFF';
+        btn.classList.toggle('tac-btn-gold', fullAuto);
         btn.classList.toggle('text-[#cbd5e1]', !fullAuto);
       }
-      if (pill) {
-        pill.classList.toggle('hidden', !fullAuto);
-        pill.textContent = `🤖 풀자동: ${fullAutoStatusText}`;
+      const autoBtn = document.getElementById('autoFireBtn');
+      if (autoBtn) {
+        autoBtn.textContent = autoFire ? '사격 ON' : '사격 OFF';
+        autoBtn.classList.toggle('tac-btn-cyan', autoFire);
+        autoBtn.classList.toggle('text-[#cbd5e1]', !autoFire);
       }
     }
 
-    function updateUI() {
-      const phaseBadge = document.getElementById('phaseBadge');
-      const waveText = document.getElementById('waveText');
-      const goldText = document.getElementById('goldText');
-      const scrapText = document.getElementById('scrapText');
-      const baseHpFill = document.getElementById('baseHpFill');
-      const baseHpText = document.getElementById('baseHpText');
-      const weaponBadge = document.getElementById('weaponTierBadge');
-      const allyBadge = document.getElementById('allyCountBadge');
-      const startWrap = document.getElementById('startWaveWrap');
-      const startBtn = document.getElementById('startWaveBtn');
-      const turretTabBtn = document.getElementById('turretTabBtn');
-      const openArmoryBtn = document.getElementById('openArmoryBtn');
+    function toggleFullAuto() {
+      fullAuto = !fullAuto;
+      if (fullAuto) {
+        autoFire = true;
+        fullAutoStage = phase === 'night' ? 'combat' : 'prep';
+        fullAutoTimer = 0.35;
+        fullAutoStatusText = phase === 'night' ? '자동 방어 중' : '자동 정비 중';
+        if (!document.getElementById('skillModal').classList.contains('hidden')) {
+          prepareAutoSkillPick();
+        }
+        showToast('🤖 풀자동 모드 ON (강화·총기 교체·웨이브 진행)');
+      } else {
+        fullAutoStage = 'idle';
+        fullAutoStatusText = '수동 모드';
+        autoSkillTargetIdx = -1;
+        showToast('✋ 풀자동 모드 OFF');
+      }
+      updateUI();
+      if (panelOpen && activeTab === 'manage') renderPanelList(true);
+    }
 
-      if (phaseBadge) {
-        if (phase === 'night') {
-          phaseBadge.textContent = '🌙 밤 · 방어전';
-          phaseBadge.className = 'rounded-md bg-[#00d2ff]/20 border border-[#00d2ff]/60 px-2 py-0.5 text-[11px] font-bold text-[#7be8ff]';
+    function updateJoystickVisibility() {
+      const wrap = document.getElementById('mobileJoystickWrap');
+      const btn = document.getElementById('joystickToggleBtn');
+      const isNarrow = window.innerWidth < 900;
+      if (wrap) {
+        const shouldHideForPanel = panelOpen && isNarrow;
+        if (joyMode === 'on') {
+          wrap.className = shouldHideForPanel
+            ? 'hidden'
+            : 'absolute left-3 bottom-3.5 sm:bottom-10 z-20 select-none transition-opacity duration-150';
+        } else if (joyMode === 'off') {
+          wrap.className = 'hidden';
         } else {
-          phaseBadge.textContent = '☀ 낮 · 정비';
-          phaseBadge.className = 'rounded-md bg-[#f59e0b]/20 border border-[#f59e0b]/60 px-2 py-0.5 text-[11px] font-bold text-[#fcd34d]';
+          wrap.className = shouldHideForPanel
+            ? 'hidden'
+            : 'md:hidden absolute left-3 bottom-3.5 z-20 select-none transition-opacity duration-150';
         }
       }
+      if (btn) {
+        btn.textContent = joyMode === 'auto' ? '🕹️ 스틱: 자동' : (joyMode === 'on' ? '🕹️ 스틱: 켜짐' : '🕹️ 스틱: 숨김');
+      }
+    }
 
-      if (waveText) waveText.textContent = `CH ${state.chapter} · 웨이브 ${state.wave}`;
-      if (goldText) goldText.textContent = Math.floor(state.gold).toLocaleString();
-      if (scrapText) scrapText.textContent = Math.floor(state.scrap).toLocaleString();
+    // Hide floating battlefield widgets only when full-screen mobile sheet is open
+    function syncFloatingOverlays() {
+      const hideForSheet = panelOpen && window.innerWidth < 900;
+      document.getElementById('sideMenuRail')?.classList.toggle('hidden', hideForSheet);
+      document.getElementById('floatingQuickBar')?.classList.toggle('hidden', hideForSheet);
+    }
+
+    // =========================================================================
+    // 8. SPLIT COMMAND PANEL & UI RENDERING
+    // =========================================================================
+    function getAffordabilityFlags() {
+      const duckAff = state.gold >= upgradeCost.weaponLv(state.weaponTier)
+        || state.gold >= upgradeCost.dmg()
+        || state.gold >= upgradeCost.rate()
+        || state.gold >= upgradeCost.multi()
+        || state.gold >= upgradeCost.pierce()
+        || state.gold >= upgradeCost.crit();
+      const unlocked = state.unlockedTurretSlots || 0;
+      let turretAff = unlocked < TURRET_SLOTS.length && state.scrap >= upgradeCost.unlockSlot(unlocked);
+      if (!turretAff) {
+        for (let i = 0; i < unlocked; i++) {
+          const t = state.turrets[i];
+          if (!t && state.scrap >= upgradeCost.turretInstall()) { turretAff = true; break; }
+          if (t && state.scrap >= upgradeCost.turretUpgrade(t.level)) { turretAff = true; break; }
+        }
+      }
+      const needRepair = state.baseHp < state.baseMaxHp;
+      const baseAff = state.gold >= upgradeCost.baseHp()
+        || state.gold >= upgradeCost.baseTesla()
+        || state.gold >= upgradeCost.baseRegen()
+        || (needRepair && state.gold >= upgradeCost.repair());
+      const armoryBuyNew = hasAnyBuyableWeapon();
+      return { duckAff, turretAff, baseAff, armoryBuyNew };
+    }
+
+    function getPanelSignature() {
+      const unlocked = state.unlockedTurretSlots || 0;
+      const canRepair = state.baseHp < state.baseMaxHp && state.gold >= upgradeCost.repair();
+      const wSig = WEAPON_TIERS.map((w, i) => {
+        if (state.ownedWeapons.includes(i)) {
+          return `${state.weaponLevels[i] || 1}${state.gold >= upgradeCost.weaponLv(i) ? 'U' : 'O'}`;
+        }
+        return isWeaponUnlockedToBuy(i) && state.gold >= w.cost ? 'B' : 'L';
+      }).join('');
+      const tSig = state.turrets.slice(0, unlocked).map(t =>
+        t ? `${t.level}${state.scrap >= upgradeCost.turretUpgrade(t.level) ? 'U' : 'O'}` : (state.scrap >= upgradeCost.turretInstall() ? 'I' : 'E')
+      ).join('');
+      const aSig = state.allies.map(a => `${a.id}${a.level}`).join('');
+      return `${activeTab}|${buyMode}|${state.weaponTier}|${unlocked}|${wSig}|${tSig}|${aSig}|${state.dmgLv}|${state.rateLv}|${state.multiLv}|${state.pierceLv}|${state.critLv}|${state.baseLv}|${state.baseTeslaLv}|${state.baseRegenLv}|${Math.floor(state.gold / 5)}|${Math.floor(state.scrap / 2)}|${canRepair ? 1 : 0}`;
+    }
+
+    function getQuickBuyInfo() {
+      const candidates = [];
+      if (state.baseHp < state.baseMaxHp * 0.65) {
+        const cost = upgradeCost.repair();
+        if (state.gold >= cost) {
+          return {
+            label: `수리 · ${cost}G`,
+            canAfford: true,
+            run: () => {
+              state.gold -= cost;
+              state.baseHp = state.baseMaxHp;
+              Sound.playUpgrade();
+              showToast('🔧 기지 HP 100% 복구!');
+            }
+          };
+        }
+      }
+      for (let i = WEAPON_TIERS.length - 1; i >= 1; i--) {
+        if (!state.ownedWeapons.includes(i) && isWeaponUnlockedToBuy(i)) {
+          const w = WEAPON_TIERS[i];
+          if (state.gold >= w.cost) {
+            return {
+              label: `${w.name} 구매 · ${w.cost}G`,
+              canAfford: true,
+              run: () => {
+                state.gold -= w.cost;
+                state.ownedWeapons.push(i);
+                state.weaponTier = i;
+                Sound.playUpgrade();
+                showToast(`🎉 [${w.name}] 구매 및 장착!`);
+              }
+            };
+          }
+        }
+      }
+      const unlocked = state.unlockedTurretSlots || 0;
+      if (unlocked < TURRET_SLOTS.length) {
+        const cSlot = upgradeCost.unlockSlot(unlocked);
+        candidates.push({
+          prio: 2, cost: cSlot, cur: 'S', canAfford: state.scrap >= cSlot,
+          label: `포탑 해금 · ${cSlot}S`,
+          run: () => {
+            state.scrap -= cSlot;
+            state.unlockedTurretSlots = unlocked + 1;
+            Sound.playUpgrade();
+            showToast(`🏗️ ${TURRET_SLOTS[unlocked].name} 해금!`);
+          }
+        });
+      }
+      for (let i = 0; i < unlocked; i++) {
+        const t = state.turrets[i];
+        if (!t) {
+          const cInst = upgradeCost.turretInstall();
+          candidates.push({
+            prio: 2, cost: cInst, cur: 'S', canAfford: state.scrap >= cInst,
+            label: `포탑 배치 · ${cInst}S`,
+            run: () => {
+              const types = ['gatling', 'mortar', 'cryo'];
+              const typeKey = types[i % 3];
+              state.scrap -= cInst;
+              state.turrets[i] = { type: typeKey, level: 1, aimAngle: 0 };
+              Sound.playUpgrade();
+              showToast(`🏗️ ${TURRET_SLOTS[i].name}에 ${TURRET_TYPES[typeKey].name} 배치!`);
+            }
+          });
+          break;
+        } else {
+          const cUp = upgradeCost.turretUpgrade(t.level);
+          candidates.push({
+            prio: 3, cost: cUp, cur: 'S', canAfford: state.scrap >= cUp,
+            label: `포탑 Lv.${t.level + 1} · ${cUp}S`,
+            run: () => {
+              state.scrap -= cUp;
+              t.level++;
+              Sound.playUpgrade();
+              showToast(`🏗️ ${TURRET_SLOTS[i].name} Lv.${t.level} 강화!`);
+            }
+          });
+        }
+      }
+      const curW = getCurrentWeapon();
+      const curWLv = getWeaponLevel(state.weaponTier);
+      const cWep = upgradeCost.weaponLv(state.weaponTier);
+      candidates.push({
+        prio: 3, cost: cWep, cur: 'G', canAfford: state.gold >= cWep,
+        label: `${curW.name} Lv.${curWLv + 1} · ${cWep}G`,
+        run: () => {
+          state.gold -= cWep;
+          state.weaponLevels[state.weaponTier] = curWLv + 1;
+          Sound.playUpgrade();
+          showToast(`${curW.icon} ${curW.name} Lv.${curWLv + 1}!`);
+        }
+      });
+      candidates.push({
+        prio: 3, cost: upgradeCost.dmg(), cur: 'G', canAfford: state.gold >= upgradeCost.dmg(),
+        label: `공격 강화 · ${upgradeCost.dmg()}G`,
+        run: () => { state.gold -= upgradeCost.dmg(); state.dmgLv++; Sound.playUpgrade(); showToast(`🔥 공격력 Lv.${state.dmgLv}!`); }
+      });
+      candidates.push({
+        prio: 3, cost: upgradeCost.rate(), cur: 'G', canAfford: state.gold >= upgradeCost.rate(),
+        label: `연사 강화 · ${upgradeCost.rate()}G`,
+        run: () => { state.gold -= upgradeCost.rate(); state.rateLv++; Sound.playUpgrade(); showToast(`⚡ 연사력 Lv.${state.rateLv}!`); }
+      });
+      candidates.push({
+        prio: 3, cost: upgradeCost.baseTesla(), cur: 'G', canAfford: state.gold >= upgradeCost.baseTesla(),
+        label: `전기장 강화 · ${upgradeCost.baseTesla()}G`,
+        run: () => { state.gold -= upgradeCost.baseTesla(); state.baseTeslaLv = (state.baseTeslaLv || 0) + 1; Sound.playUpgrade(); showToast(`⚡ 기지 전기장 Lv.${state.baseTeslaLv}!`); }
+      });
+      candidates.push({
+        prio: 3, cost: upgradeCost.crit(), cur: 'G', canAfford: state.gold >= upgradeCost.crit(),
+        label: `치명 강화 · ${upgradeCost.crit()}G`,
+        run: () => { state.gold -= upgradeCost.crit(); state.critLv++; Sound.playUpgrade(); showToast(`🎯 치명타 Lv.${state.critLv}!`); }
+      });
+      candidates.push({
+        prio: 3, cost: upgradeCost.baseHp(), cur: 'G', canAfford: state.gold >= upgradeCost.baseHp(),
+        label: `기지 강화 · ${upgradeCost.baseHp()}G`,
+        run: () => { state.gold -= upgradeCost.baseHp(); state.baseLv++; state.baseMaxHp += 70; state.baseHp += 70; Sound.playUpgrade(); showToast(`🛡️ 기지 장갑 Lv.${state.baseLv}!`); }
+      });
+
+      const affordable = candidates.filter(c => c.canAfford).sort((a, b) => a.prio - b.prio || a.cost - b.cost);
+      if (affordable.length) return { label: affordable[0].label, canAfford: true, run: affordable[0].run };
+      const nextGoal = candidates.filter(c => c.cur === 'G').sort((a, b) => a.cost - b.cost)[0];
+      return { label: nextGoal ? `첫 강화 ${nextGoal.label.split(' · ')[1]}` : '추천 강화', canAfford: false, run: null };
+    }
+
+    function syncTabHighlights() {
+      const subMap = {
+        duck: '무장 강화',
+        turret: `방어 포탑 (${state.turrets.filter(Boolean).length}/${state.unlockedTurretSlots || 0})`,
+        base: '기지 방어선',
+        armory: '사이버 무기고',
+        ally: `동료 편대 (${state.allies.length}/3)`,
+        manage: '시스템 관리'
+      };
+      const subEl = document.getElementById('panelSubtitle');
+      if (subEl) subEl.textContent = subMap[activeTab] || '정비';
+
+      const bulkBar = document.getElementById('bulkBuyBar');
+      if (bulkBar) {
+        bulkBar.classList.toggle('hidden', !(activeTab === 'duck' || activeTab === 'base'));
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(b => {
+        const isAct = panelOpen && b.dataset.tab === activeTab;
+        b.classList.toggle('tac-btn-gold', isAct);
+        b.classList.toggle('text-[#cbd5e1]', !isAct && b.dataset.tab !== 'armory');
+        b.classList.toggle('text-[#fde68a]', !isAct && b.dataset.tab === 'armory');
+      });
+      document.querySelectorAll('.panel-tab-btn').forEach(b => {
+        const isAct = b.dataset.tab === activeTab;
+        b.classList.toggle('tac-btn-gold', isAct);
+        b.classList.toggle('text-[#cbd5e1]', !isAct);
+      });
+      document.querySelectorAll('.buy-mode-btn').forEach(b => {
+        const isAct = b.dataset.buy === buyMode;
+        b.classList.toggle('tac-btn-gold', isAct);
+        b.classList.toggle('text-[#cbd5e1]', !isAct);
+      });
+    }
+
+    function openPanel(tab) {
+      if (tab) activeTab = tab;
+      panelOpen = true;
+      tacticalOpen = false;
+      document.getElementById('tacticalPopover')?.classList.add('hidden');
+      document.getElementById('sidePanel')?.classList.remove('hidden');
+      syncFloatingOverlays();
+      updateJoystickVisibility();
+      syncTabHighlights();
+      renderPanelList(false);
+      // Wait for flex split layout transition so canvas fits left panel seamlessly
+      requestAnimationFrame(() => resizeCanvas());
+    }
+
+    function closePanel() {
+      panelOpen = false;
+      document.getElementById('sidePanel')?.classList.add('hidden');
+      syncFloatingOverlays();
+      updateJoystickVisibility();
+      syncTabHighlights();
+      requestAnimationFrame(() => resizeCanvas());
+    }
+
+    function togglePanelTab(tab) {
+      if (panelOpen && activeTab === tab) closePanel();
+      else openPanel(tab);
+    }
+
+    function updateUI() {
+      const waveText = document.getElementById('waveText');
+      const phaseDot = document.getElementById('phaseDot');
+      const goldText = document.getElementById('goldText');
+      const scrapText = document.getElementById('scrapText');
+      const panelGoldText = document.getElementById('panelGoldText');
+      const panelScrapText = document.getElementById('panelScrapText');
+      const baseHpFill = document.getElementById('baseHpFill');
+      const baseHpText = document.getElementById('baseHpText');
+      const turretMeterText = document.getElementById('turretMeterText');
+      const turretMeterFill = document.getElementById('turretMeterFill');
+      const allyMeterText = document.getElementById('allyMeterText');
+      const statusTicker = document.getElementById('statusTicker');
+      const panelFooterStatus = document.getElementById('panelFooterStatus');
+      const battleIcon = document.getElementById('battleActionIcon');
+      const battleLabel = document.getElementById('battleActionLabel');
+      const battleBtn = document.getElementById('battleActionBtn');
+      const waveProgFill = document.getElementById('waveProgressFill');
+      const waveProgText = document.getElementById('waveProgressText');
+      const zoomPctText = document.getElementById('zoomPctText');
+      const speedBtn = document.getElementById('speedBtn');
+
+      const gStr = Math.floor(state.gold).toLocaleString();
+      const sStr = Math.floor(state.scrap).toLocaleString();
+
+      if (waveText) waveText.textContent = `${state.wave}웨이브`;
+      if (phaseDot) phaseDot.className = phase === 'night'
+        ? 'inline-block w-2 h-2 rounded-full bg-[#00f0ff] animate-pulse'
+        : 'inline-block w-2 h-2 rounded-full bg-[#f59e0b]';
+      if (goldText) goldText.textContent = gStr;
+      if (scrapText) scrapText.textContent = sStr;
+      if (panelGoldText) panelGoldText.textContent = `${gStr}G`;
+      if (panelScrapText) panelScrapText.textContent = `${sStr}S`;
+      if (speedBtn) speedBtn.textContent = `${gameSpeed}×`;
+      if (zoomPctText) zoomPctText.textContent = `${Math.round(cam.targetZoom * 100)}%`;
 
       const hpPct = Math.max(0, Math.min(100, (state.baseHp / Math.max(1, state.baseMaxHp)) * 100));
       if (baseHpFill) {
@@ -826,143 +1469,206 @@
           ? 'h-full bg-gradient-to-r from-[#22c55e] to-[#4ade80] transition-all duration-150'
           : 'h-full bg-gradient-to-r from-[#ef4444] to-[#f97316] transition-all duration-150';
       }
-      if (baseHpText) baseHpText.textContent = `${Math.ceil(state.baseHp)}/${state.baseMaxHp}`;
+      if (baseHpText) baseHpText.textContent = `${Math.ceil(hpPct)}%`;
+
+      const builtTurrets = state.turrets.filter(Boolean).length;
+      if (turretMeterText) turretMeterText.textContent = `포탑 ${builtTurrets}/4`;
+      if (turretMeterFill) turretMeterFill.style.width = `${(builtTurrets / 4) * 100}%`;
+      if (allyMeterText) allyMeterText.textContent = `동료 ${state.allies.length}`;
 
       const w = getCurrentWeapon();
       const wLv = getWeaponLevel(state.weaponTier);
-      const canBuyNew = hasAnyBuyableWeapon();
-      if (weaponBadge) {
-        weaponBadge.textContent = `${w.icon} ${w.name} Lv.${wLv}${canBuyNew ? ' • NEW!' : ' ▾'}`;
-      }
-      if (openArmoryBtn) {
-        openArmoryBtn.textContent = canBuyNew ? '🔫 무기고 (새 총기 구매 가능!)' : '🔫 무기고 (총기 선택)';
+      const flags = getAffordabilityFlags();
+
+      // Unified Floating Quick Weapon Chip & Smart Upgrade Button
+      const ic = document.getElementById('weaponQuickIcon');
+      const nm = document.getElementById('weaponQuickName');
+      const lv = document.getElementById('weaponQuickLv');
+      if (ic) ic.textContent = w.icon;
+      if (nm) nm.textContent = w.name;
+      if (lv) lv.textContent = `Lv.${wLv}${flags.armoryBuyNew ? ' • NEW' : ''}`;
+
+      const qb = getQuickBuyInfo();
+      const qbBtn = document.getElementById('quickBuyBtn');
+      if (qbBtn) {
+        qbBtn.textContent = qb.label;
+        qbBtn.disabled = !qb.canAfford;
+        qbBtn.classList.toggle('tac-btn-cyan', qb.canAfford);
       }
 
-      if (allyBadge) {
-        const cnt = state.allies.length;
-        allyBadge.classList.toggle('hidden', cnt === 0);
-        allyBadge.textContent = `동료 ${cnt}`;
+      // Live Ticker & Progress Strip
+      const remain = spawnQueue.length + enemies.length;
+      if (phase === 'night') {
+        const total = Math.max(1, waveTotalEnemies);
+        const clearedPct = Math.max(0, Math.min(100, Math.round(((total - remain) / total) * 100)));
+        if (statusTicker) statusTicker.textContent = `${w.name} Lv.${wLv} · 남은 적 ${remain}기 · 진행 ${clearedPct}%`;
+        if (panelFooterStatus) panelFooterStatus.textContent = `방어전 진행 중 (남은 적 ${remain}기)`;
+        if (waveProgFill) waveProgFill.style.width = `${clearedPct}%`;
+        if (waveProgText) waveProgText.textContent = `남은 적 ${remain}/${total} (${clearedPct}%)`;
+        if (battleIcon) battleIcon.textContent = '⚔️';
+        if (battleLabel) battleLabel.textContent = `적 ${remain}`;
+        if (battleBtn) {
+          battleBtn.classList.remove('tac-btn-wave');
+          battleBtn.classList.add('tac-btn', 'tac-btn-cyan');
+        }
+      } else {
+        if (statusTicker) statusTicker.textContent = `${w.name} Lv.${wLv} · ${qb.canAfford ? qb.label : '출전 준비 완료'}`;
+        if (panelFooterStatus) panelFooterStatus.textContent = fullAuto ? fullAutoStatusText : '낮 정비 중';
+        if (waveProgFill) waveProgFill.style.width = '0%';
+        if (waveProgText) waveProgText.textContent = `CH ${state.chapter} · 낮 정비`;
+        if (battleIcon) battleIcon.textContent = '🌙';
+        if (battleLabel) battleLabel.textContent = '밤 시작';
+        if (battleBtn) {
+          battleBtn.classList.remove('tac-btn', 'tac-btn-cyan');
+          battleBtn.classList.add('tac-btn-wave');
+        }
       }
 
-      if (turretTabBtn) {
-        const installed = state.turrets.filter(Boolean).length;
-        turretTabBtn.textContent = `🏗️ 방어 포탑 (${installed}/${state.unlockedTurretSlots || 0})`;
-      }
+      // Live Notification Dots
+      document.querySelectorAll('[data-dot="duck"]').forEach(el => el.classList.toggle('hidden', !flags.duckAff));
+      document.querySelectorAll('[data-dot="turret"]').forEach(el => el.classList.toggle('hidden', !flags.turretAff));
+      document.querySelectorAll('[data-dot="base"]').forEach(el => el.classList.toggle('hidden', !flags.baseAff));
+      document.querySelectorAll('[data-dot="armory"]').forEach(el => el.classList.toggle('hidden', !flags.armoryBuyNew));
 
-      if (startWrap) startWrap.classList.toggle('hidden', phase !== 'day');
-      if (startBtn) startBtn.textContent = `🌙 밤 시작 (웨이브 ${state.wave})`;
       updateFullAutoBadge();
+
+      if (panelOpen) {
+        const sig = getPanelSignature();
+        if (sig !== lastPanelSig) {
+          syncTabHighlights();
+          renderPanelList(true);
+        }
+      }
     }
 
-    function createCardButton({ icon, title, badge, sub, costText, canAfford, onClick }) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.disabled = !canAfford;
-      btn.className = 'matte-btn shrink-0 w-44 sm:w-48 rounded-xl p-2.5 text-left flex flex-col justify-between gap-1.5 cursor-pointer';
-      btn.innerHTML = `
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-xs font-bold text-[#f1f5f9] truncate">${icon} ${title}</span>
-          ${badge ? `<span class="rounded bg-[#0f172a] border border-white/15 px-1.5 py-0.5 text-[10px] font-bold text-[#7be8ff] shrink-0">${badge}</span>` : ''}
+    function createRowCard({ icon, title, badge, sub, btnText, btnIconHtml = '', canAfford, onClick, isHighlight = false }) {
+      const row = document.createElement('div');
+      row.className = `tac-card ${isHighlight ? 'tac-card-active' : (canAfford ? 'tac-card-ready' : '')} rounded-xl p-2.5 flex items-center justify-between gap-2.5`;
+      row.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-lg bg-[#0b1322] border border-white/10 flex items-center justify-center text-lg shrink-0">${icon}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs sm:text-[13px] font-bold text-[#f8fafc] truncate">${title}</span>
+              ${badge ? `<span class="rounded bg-[#0a111d] border border-[#00d2ff]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#7be8ff] shrink-0">${badge}</span>` : ''}
+            </div>
+            <div class="text-[10px] sm:text-[11px] text-[#94a3b8] leading-snug mt-0.5 truncate">${sub}</div>
+          </div>
         </div>
-        <div class="text-[11px] text-[#94a3b8] leading-snug">${sub}</div>
-        <div class="text-xs font-bold ${canAfford ? 'text-[#ffd166]' : 'text-[#64748b]'} flex items-center">${costText}</div>
+        <button type="button" ${canAfford ? '' : 'disabled'} class="tac-btn ${canAfford ? 'tac-btn-gold' : ''} shrink-0 min-w-[82px] rounded-lg px-2.5 py-2 text-[11px] font-bold flex items-center justify-center cursor-pointer whitespace-nowrap">
+          ${btnIconHtml}${btnText}
+        </button>
       `;
-      if (canAfford && onClick) {
+      const btn = row.lastElementChild;
+      if (canAfford && onClick && btn) {
         btn.addEventListener('click', onClick);
       }
-      return btn;
+      return row;
     }
 
-    function renderUpgradeList() {
-      const list = document.getElementById('upgradeList');
+    function renderPanelList(preserveScroll = false) {
+      const list = document.getElementById('panelList');
       if (!list) return;
+      const prevTop = preserveScroll ? list.scrollTop : 0;
+      lastPanelSig = getPanelSignature();
       list.innerHTML = '';
 
       if (activeTab === 'duck') {
         const w = getCurrentWeapon();
-        const wLv = getWeaponLevel(state.weaponTier);
-        const cWep = upgradeCost.weaponLv(state.weaponTier);
-        const nextTier = WEAPON_TIERS[state.weaponTier + 1];
-        const reqHint = nextTier && !state.ownedWeapons.includes(state.weaponTier + 1)
-          ? ` (Lv.${nextTier.reqPrevLv}에 ${nextTier.name} 해금)`
+        const wIdx = state.weaponTier;
+        const wLv = getWeaponLevel(wIdx);
+        const wBulk = calcBulkUpgrade((lv) => costAt.weaponLv(wIdx, lv), wLv, state.gold, buyMode);
+        const nextTier = WEAPON_TIERS[wIdx + 1];
+        const reqHint = nextTier && !state.ownedWeapons.includes(wIdx + 1)
+          ? ` · Lv.${nextTier.reqPrevLv}시 ${nextTier.name}`
           : '';
-        list.appendChild(createCardButton({
+        list.appendChild(createRowCard({
           icon: w.icon,
           title: `${w.name} 강화`,
           badge: `Lv.${wLv}`,
           sub: `피해 +14% · 연사 +3%${reqHint}`,
-          costText: `${GOLD_ICON}${cWep} 골드`,
-          canAfford: state.gold >= cWep,
+          btnIconHtml: GOLD_ICON,
+          btnText: wBulk.count > 1 ? `+${wBulk.count} · ${wBulk.totalCost.toLocaleString()}` : `${wBulk.totalCost.toLocaleString()}G`,
+          canAfford: wBulk.canAfford,
           onClick: () => {
-            state.gold -= cWep;
-            state.weaponLevels[state.weaponTier] = wLv + 1;
+            state.gold -= wBulk.totalCost;
+            state.weaponLevels[wIdx] = wLv + wBulk.count;
             Sound.playUpgrade();
-            if (nextTier && !state.ownedWeapons.includes(state.weaponTier + 1) && state.weaponLevels[state.weaponTier] === nextTier.reqPrevLv) {
+            if (nextTier && !state.ownedWeapons.includes(wIdx + 1) && state.weaponLevels[wIdx] >= nextTier.reqPrevLv && wLv < nextTier.reqPrevLv) {
               showToast(`🔓 무기고에서 [${nextTier.name}] 해금 조건 달성!`);
             }
-            saveState(); updateUI(); renderUpgradeList();
+            saveState(); updateUI(); renderPanelList(true);
           }
         }));
 
-        const cDmg = upgradeCost.dmg();
-        list.appendChild(createCardButton({
+        const dBulk = calcBulkUpgrade(costAt.dmg, state.dmgLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '🔥', title: '공격력 강화', badge: `Lv.${state.dmgLv}`,
-          sub: `현재 피해: ${getDuckDamage()}`,
-          costText: `${GOLD_ICON}${cDmg} 골드`,
-          canAfford: state.gold >= cDmg,
-          onClick: () => { state.gold -= cDmg; state.dmgLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+          sub: `현재 최종 피해: ${getDuckDamage()}`,
+          btnIconHtml: GOLD_ICON,
+          btnText: dBulk.count > 1 ? `+${dBulk.count} · ${dBulk.totalCost.toLocaleString()}` : `${dBulk.totalCost.toLocaleString()}G`,
+          canAfford: dBulk.canAfford,
+          onClick: () => { state.gold -= dBulk.totalCost; state.dmgLv += dBulk.count; Sound.playUpgrade(); saveState(); updateUI(); renderPanelList(true); }
         }));
 
-        const cRate = upgradeCost.rate();
-        list.appendChild(createCardButton({
+        const rBulk = calcBulkUpgrade(costAt.rate, state.rateLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '⚡', title: '연사력 강화', badge: `Lv.${state.rateLv}`,
-          sub: `초당 ${getDuckFireRate().toFixed(1)}발`,
-          costText: `${GOLD_ICON}${cRate} 골드`,
-          canAfford: state.gold >= cRate,
-          onClick: () => { state.gold -= cRate; state.rateLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+          sub: `초당 ${getDuckFireRate().toFixed(1)}발 사격`,
+          btnIconHtml: GOLD_ICON,
+          btnText: rBulk.count > 1 ? `+${rBulk.count} · ${rBulk.totalCost.toLocaleString()}` : `${rBulk.totalCost.toLocaleString()}G`,
+          canAfford: rBulk.canAfford,
+          onClick: () => { state.gold -= rBulk.totalCost; state.rateLv += rBulk.count; Sound.playUpgrade(); saveState(); updateUI(); renderPanelList(true); }
         }));
 
-        const cMulti = upgradeCost.multi();
-        list.appendChild(createCardButton({
+        const mBulk = calcBulkUpgrade(costAt.multi, state.multiLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '✨', title: '멀티샷', badge: `Lv.${state.multiLv}`,
-          sub: `추가 발사 +${state.multiLv - 1}발`,
-          costText: `${GOLD_ICON}${cMulti} 골드`,
-          canAfford: state.gold >= cMulti,
-          onClick: () => { state.gold -= cMulti; state.multiLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+          sub: `동시 추가 발사 +${state.multiLv - 1}발`,
+          btnIconHtml: GOLD_ICON,
+          btnText: mBulk.count > 1 ? `+${mBulk.count} · ${mBulk.totalCost.toLocaleString()}` : `${mBulk.totalCost.toLocaleString()}G`,
+          canAfford: mBulk.canAfford,
+          onClick: () => { state.gold -= mBulk.totalCost; state.multiLv += mBulk.count; Sound.playUpgrade(); saveState(); updateUI(); renderPanelList(true); }
         }));
 
-        const cPierce = upgradeCost.pierce();
-        list.appendChild(createCardButton({
+        const pBulk = calcBulkUpgrade(costAt.pierce, state.pierceLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '🏹', title: '관통 탄환', badge: `Lv.${state.pierceLv}`,
           sub: `적 +${state.pierceLv - 1}명 관통`,
-          costText: `${GOLD_ICON}${cPierce} 골드`,
-          canAfford: state.gold >= cPierce,
-          onClick: () => { state.gold -= cPierce; state.pierceLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+          btnIconHtml: GOLD_ICON,
+          btnText: pBulk.count > 1 ? `+${pBulk.count} · ${pBulk.totalCost.toLocaleString()}` : `${pBulk.totalCost.toLocaleString()}G`,
+          canAfford: pBulk.canAfford,
+          onClick: () => { state.gold -= pBulk.totalCost; state.pierceLv += pBulk.count; Sound.playUpgrade(); saveState(); updateUI(); renderPanelList(true); }
         }));
 
-        const cCrit = upgradeCost.crit();
-        list.appendChild(createCardButton({
+        const cBulk = calcBulkUpgrade(costAt.crit, state.critLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '🎯', title: '치명타 확률', badge: `Lv.${state.critLv}`,
           sub: `확률 ${Math.round(getDuckCritChance() * 100)}% (2배 피해)`,
-          costText: `${GOLD_ICON}${cCrit} 골드`,
-          canAfford: state.gold >= cCrit,
-          onClick: () => { state.gold -= cCrit; state.critLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
+          btnIconHtml: GOLD_ICON,
+          btnText: cBulk.count > 1 ? `+${cBulk.count} · ${cBulk.totalCost.toLocaleString()}` : `${cBulk.totalCost.toLocaleString()}G`,
+          canAfford: cBulk.canAfford,
+          onClick: () => { state.gold -= cBulk.totalCost; state.critLv += cBulk.count; Sound.playUpgrade(); saveState(); updateUI(); renderPanelList(true); }
         }));
       } else if (activeTab === 'turret') {
         const unlocked = state.unlockedTurretSlots || 0;
         if (unlocked < TURRET_SLOTS.length) {
           const cUnlock = upgradeCost.unlockSlot(unlocked);
-          list.appendChild(createCardButton({
-            icon: '🔓', title: `포탑 슬롯 #${unlocked + 1} 해금`, badge: `${unlocked}/4`,
-            sub: `${TURRET_SLOTS[unlocked].name} 전력선 및 패드 설치`,
-            costText: `${SCRAP_ICON}${cUnlock} 고철`,
+          list.appendChild(createRowCard({
+            icon: '🔓',
+            title: `슬롯 #${unlocked + 1} 해금`,
+            badge: `${unlocked}/4`,
+            sub: `${TURRET_SLOTS[unlocked].name} 전력선 및 패드 건설`,
+            btnIconHtml: SCRAP_ICON,
+            btnText: `${cUnlock}S`,
             canAfford: state.scrap >= cUnlock,
+            isHighlight: state.scrap >= cUnlock,
             onClick: () => {
               state.scrap -= cUnlock;
               state.unlockedTurretSlots = unlocked + 1;
               Sound.playUpgrade();
-              showToast(`🏗️ ${TURRET_SLOTS[unlocked].name} 슬롯 해금 완료!`);
-              saveState(); updateUI(); renderUpgradeList();
+              showToast(`🏗️ ${TURRET_SLOTS[unlocked].name} 해금 완료!`);
+              saveState(); updateUI(); renderPanelList(true);
             }
           }));
         }
@@ -972,187 +1678,274 @@
           const t = state.turrets[i];
           if (!t) {
             const cInst = upgradeCost.turretInstall();
+            const wrap = document.createElement('div');
+            wrap.className = 'tac-card rounded-xl p-2.5 flex flex-col gap-2';
+            wrap.innerHTML = `<div class="text-xs font-bold text-[#7be8ff]">${slot.name} — 포탑 종류 선택 (${SCRAP_ICON}${cInst}S)</div><div class="grid grid-cols-3 gap-1.5"></div>`;
+            const grid = wrap.lastElementChild;
             ['gatling', 'mortar', 'cryo'].forEach(typeKey => {
               const meta = TURRET_TYPES[typeKey];
-              list.appendChild(createCardButton({
-                icon: meta.icon, title: `${slot.name}: ${meta.name}`, badge: '신규',
-                sub: meta.desc,
-                costText: `${SCRAP_ICON}${cInst} 고철`,
-                canAfford: state.scrap >= cInst,
-                onClick: () => {
-                  state.scrap -= cInst;
-                  state.turrets[i] = { type: typeKey, level: 1, aimAngle: 0 };
-                  Sound.playUpgrade();
-                  showToast(`🏗️ ${slot.name}에 ${meta.name} 배치!`);
-                  saveState(); updateUI(); renderUpgradeList();
-                }
-              }));
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.disabled = state.scrap < cInst;
+              b.className = `tac-btn ${state.scrap >= cInst ? 'tac-btn-cyan' : ''} rounded-lg p-1.5 text-[10px] font-bold flex flex-col items-center gap-0.5 cursor-pointer`;
+              b.innerHTML = `<span class="text-base leading-none">${meta.icon}</span><span>${meta.name.replace('네온 ', '').replace('플라즈마 ', '').replace('냉각 ', '')}</span>`;
+              b.addEventListener('click', () => {
+                state.scrap -= cInst;
+                state.turrets[i] = { type: typeKey, level: 1, aimAngle: 0 };
+                Sound.playUpgrade();
+                showToast(`🏗️ ${slot.name}에 ${meta.name} 배치!`);
+                saveState(); updateUI(); renderPanelList(true);
+              });
+              grid.appendChild(b);
             });
+            list.appendChild(wrap);
           } else {
             const meta = TURRET_TYPES[t.type];
             const cUp = upgradeCost.turretUpgrade(t.level);
-            list.appendChild(createCardButton({
-              icon: meta.icon, title: `${slot.name} (${meta.name})`, badge: `Lv.${t.level}`,
-              sub: `화력 및 연사 속도 강화`,
-              costText: `${SCRAP_ICON}${cUp} 고철`,
+            list.appendChild(createRowCard({
+              icon: meta.icon,
+              title: `${slot.name} (${meta.name})`,
+              badge: `Lv.${t.level}`,
+              sub: meta.desc,
+              btnIconHtml: SCRAP_ICON,
+              btnText: `${cUp}S`,
               canAfford: state.scrap >= cUp,
               onClick: () => {
                 state.scrap -= cUp;
                 t.level++;
                 Sound.playUpgrade();
-                saveState(); updateUI(); renderUpgradeList();
+                saveState(); updateUI(); renderPanelList(true);
               }
             }));
           }
         }
-      } else {
-        const cBase = upgradeCost.baseHp();
-        list.appendChild(createCardButton({
+        if (unlocked === 0) {
+          const hint = document.createElement('div');
+          hint.className = 'rounded-xl bg-[#0a111d] border border-white/10 p-3 text-center text-xs text-[#94a3b8]';
+          hint.textContent = '초기에는 기지 단독 배치입니다. 고철을 모아 슬롯을 하나씩 해금하세요!';
+          list.appendChild(hint);
+        }
+      } else if (activeTab === 'base') {
+        const bBulk = calcBulkUpgrade(costAt.baseHp, state.baseLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '🛡️', title: '기지 장갑 증설', badge: `Lv.${state.baseLv}`,
-          sub: `최대 HP +70 (현재 ${state.baseMaxHp})`,
-          costText: `${GOLD_ICON}${cBase} 골드`,
-          canAfford: state.gold >= cBase,
+          sub: `최대 HP +${70 * bBulk.count} (현재 ${state.baseMaxHp})`,
+          btnIconHtml: GOLD_ICON,
+          btnText: bBulk.count > 1 ? `+${bBulk.count} · ${bBulk.totalCost.toLocaleString()}` : `${bBulk.totalCost.toLocaleString()}G`,
+          canAfford: bBulk.canAfford,
           onClick: () => {
-            state.gold -= cBase;
-            state.baseLv++;
-            state.baseMaxHp += 70;
-            state.baseHp += 70;
+            state.gold -= bBulk.totalCost;
+            state.baseLv += bBulk.count;
+            state.baseMaxHp += 70 * bBulk.count;
+            state.baseHp += 70 * bBulk.count;
             Sound.playUpgrade();
-            saveState(); updateUI(); renderUpgradeList();
+            saveState(); updateUI(); renderPanelList(true);
           }
         }));
 
         const teslaLv = state.baseTeslaLv || 0;
-        const cTesla = upgradeCost.baseTesla();
-        list.appendChild(createCardButton({
+        const tBulk = calcBulkUpgrade(costAt.baseTesla, teslaLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '⚡', title: '기지 전기장', badge: teslaLv > 0 ? `Lv.${teslaLv}` : '미설치',
           sub: teslaLv > 0 ? `주변 적 ${2 + teslaLv}기 감전·둔화` : '기지 주변 고압 전기 방어막 설치',
-          costText: `${GOLD_ICON}${cTesla} 골드`,
-          canAfford: state.gold >= cTesla,
+          btnIconHtml: GOLD_ICON,
+          btnText: tBulk.count > 1 ? `+${tBulk.count} · ${tBulk.totalCost.toLocaleString()}` : `${tBulk.totalCost.toLocaleString()}G`,
+          canAfford: tBulk.canAfford,
           onClick: () => {
-            state.gold -= cTesla;
-            state.baseTeslaLv = teslaLv + 1;
+            state.gold -= tBulk.totalCost;
+            state.baseTeslaLv = teslaLv + tBulk.count;
             Sound.playUpgrade();
-            showToast(teslaLv === 0 ? '⚡ 기지 전기장 가동!' : `⚡ 기지 전기장 Lv.${state.baseTeslaLv} 강화!`);
-            saveState(); updateUI(); renderUpgradeList();
+            showToast(teslaLv === 0 ? '⚡ 기지 전기장 가동!' : `⚡ 기지 전기장 Lv.${state.baseTeslaLv}!`);
+            saveState(); updateUI(); renderPanelList(true);
           }
         }));
 
         const regenLv = state.baseRegenLv || 0;
-        const cRegen = upgradeCost.baseRegen();
-        list.appendChild(createCardButton({
+        const rgBulk = calcBulkUpgrade(costAt.baseRegen, regenLv, state.gold, buyMode);
+        list.appendChild(createRowCard({
           icon: '💚', title: '나노 자동 수리', badge: regenLv > 0 ? `Lv.${regenLv}` : '미설치',
           sub: regenLv > 0 ? `전투 중 초당 HP +${(2.5 + regenLv * 2.5).toFixed(1)}` : '전투 중 기지 HP 자동 회복',
-          costText: `${GOLD_ICON}${cRegen} 골드`,
-          canAfford: state.gold >= cRegen,
+          btnIconHtml: GOLD_ICON,
+          btnText: rgBulk.count > 1 ? `+${rgBulk.count} · ${rgBulk.totalCost.toLocaleString()}` : `${rgBulk.totalCost.toLocaleString()}G`,
+          canAfford: rgBulk.canAfford,
           onClick: () => {
-            state.gold -= cRegen;
-            state.baseRegenLv = regenLv + 1;
+            state.gold -= rgBulk.totalCost;
+            state.baseRegenLv = regenLv + rgBulk.count;
             Sound.playUpgrade();
-            showToast(`💚 나노 자동 수리 Lv.${state.baseRegenLv} 적용!`);
-            saveState(); updateUI(); renderUpgradeList();
+            showToast(`💚 나노 자동 수리 Lv.${state.baseRegenLv}!`);
+            saveState(); updateUI(); renderPanelList(true);
           }
         }));
 
         const needRepair = state.baseHp < state.baseMaxHp;
         const cRep = upgradeCost.repair();
-        list.appendChild(createCardButton({
-          icon: '🔧', title: '긴급 기지 수리', badge: needRepair ? '필요' : '완료',
-          sub: needRepair ? `HP 100% 즉시 복구` : '기지 내구도가 가득 찼습니다',
-          costText: needRepair ? `${GOLD_ICON}${cRep} 골드` : '수리 불필요',
+        list.appendChild(createRowCard({
+          icon: '🔧', title: '긴급 기지 수리', badge: needRepair ? '필요' : '만충',
+          sub: needRepair ? `HP ${Math.ceil(state.baseHp)} → ${state.baseMaxHp}` : '기지 내구도가 가득 찼습니다',
+          btnIconHtml: needRepair ? GOLD_ICON : '',
+          btnText: needRepair ? `${cRep}G` : '완료',
           canAfford: needRepair && state.gold >= cRep,
+          isHighlight: needRepair && state.baseHp < state.baseMaxHp * 0.65 && state.gold >= cRep,
           onClick: () => {
             state.gold -= cRep;
             state.baseHp = state.baseMaxHp;
             Sound.playUpgrade();
             showToast('🔧 기지 HP 100% 복구 완료!');
-            saveState(); updateUI(); renderUpgradeList();
+            saveState(); updateUI(); renderPanelList(true);
           }
         }));
-      }
-    }
+      } else if (activeTab === 'armory') {
+        WEAPON_TIERS.forEach((w, idx) => {
+          const owned = state.ownedWeapons.includes(idx);
+          const equipped = state.weaponTier === idx;
+          const unlocked = isWeaponUnlockedToBuy(idx);
+          const wLv = getWeaponLevel(idx);
+          const prevW = idx > 0 ? WEAPON_TIERS[idx - 1] : null;
+          const prevLv = idx > 0 ? getWeaponLevel(idx - 1) : 1;
+          const progPct = prevW ? Math.min(100, Math.round((prevLv / w.reqPrevLv) * 100)) : 100;
 
-    function renderArmoryModal() {
-      const container = document.getElementById('armoryList');
-      if (!container) return;
-      container.innerHTML = '';
-
-      WEAPON_TIERS.forEach((w, idx) => {
-        const owned = state.ownedWeapons.includes(idx);
-        const equipped = state.weaponTier === idx;
-        const unlocked = isWeaponUnlockedToBuy(idx);
-        const wLv = getWeaponLevel(idx);
-        const prevW = idx > 0 ? WEAPON_TIERS[idx - 1] : null;
-
-        const card = document.createElement('div');
-        card.className = `rounded-xl p-3 border ${equipped ? 'bg-[#1a2c47] border-[#00f0ff]' : 'bg-[#11192b] border-white/10'} flex flex-col justify-between gap-2`;
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-sm font-bold text-[#f8fafc]">${w.icon} ${w.name} ${owned ? `<span class="text-[#7be8ff] text-xs ml-1">Lv.${wLv}</span>` : ''}</div>
-              <div class="text-[11px] text-[#94a3b8] mt-0.5">${w.desc}</div>
+          const card = document.createElement('div');
+          card.className = `tac-card ${equipped ? 'tac-card-active' : ''} rounded-xl p-2.5 flex flex-col gap-2`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-[#0b1322] border border-white/10 flex items-center justify-center text-lg shrink-0">${w.icon}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#f8fafc] truncate">${w.name} ${owned ? `<span class="text-[#7be8ff] ml-0.5">Lv.${wLv}</span>` : ''}</div>
+                  <div class="text-[10px] text-[#94a3b8] mt-0.5 leading-snug">${w.desc}</div>
+                </div>
+              </div>
+              ${equipped ? '<span class="rounded bg-[#00d2ff]/20 border border-[#00d2ff] px-1.5 py-0.5 text-[10px] font-bold text-[#7be8ff] shrink-0">장착</span>' : ''}
             </div>
-            ${equipped ? '<span class="rounded bg-[#00d2ff]/20 border border-[#00d2ff] px-2 py-0.5 text-[10px] font-bold text-[#7be8ff] shrink-0">장착 중</span>' : ''}
-          </div>
-          <div class="flex flex-wrap gap-2 text-[10px] font-bold text-[#cbd5e1]">
-            <span class="rounded bg-[#0b101d] px-1.5 py-0.5">피해 ×${w.dmgMult}</span>
-            <span class="rounded bg-[#0b101d] px-1.5 py-0.5">연사 ×${w.rateMult}</span>
-            <span class="rounded bg-[#0b101d] px-1.5 py-0.5">발사 ${w.pellets}발</span>
-          </div>
-          <div class="flex items-center gap-2 pt-1"></div>
-        `;
-
-        const actions = card.lastElementChild;
-        if (owned) {
-          if (!equipped) {
-            const eqBtn = document.createElement('button');
-            eqBtn.className = 'matte-btn flex-1 rounded-lg py-1.5 text-xs font-bold text-[#7be8ff] cursor-pointer';
-            eqBtn.textContent = '장착하기';
-            eqBtn.addEventListener('click', () => {
+            <div class="flex flex-wrap gap-1 text-[10px] font-bold text-[#cbd5e1]">
+              <span class="rounded bg-[#0a111d] px-1.5 py-0.5">피해 ×${w.dmgMult}</span>
+              <span class="rounded bg-[#0a111d] px-1.5 py-0.5">연사 ×${w.rateMult}</span>
+              <span class="rounded bg-[#0a111d] px-1.5 py-0.5">발사 ${w.pellets}발</span>
+            </div>
+            <div class="flex items-center gap-1.5"></div>
+          `;
+          const actions = card.lastElementChild;
+          if (owned) {
+            if (!equipped) {
+              const eqBtn = document.createElement('button');
+              eqBtn.type = 'button';
+              eqBtn.className = 'tac-btn tac-btn-cyan flex-1 rounded-lg py-1.5 text-[11px] font-bold cursor-pointer';
+              eqBtn.textContent = '장착하기';
+              eqBtn.addEventListener('click', () => {
+                state.weaponTier = idx;
+                Sound.playUpgrade();
+                showToast(`${w.icon} ${w.name} 장착!`);
+                saveState(); updateUI(); renderPanelList(true);
+              });
+              actions.appendChild(eqBtn);
+            }
+            const cLv = upgradeCost.weaponLv(idx);
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.disabled = state.gold < cLv;
+            upBtn.className = `tac-btn ${state.gold >= cLv ? 'tac-btn-gold' : ''} flex-1 rounded-lg py-1.5 text-[11px] font-bold cursor-pointer flex items-center justify-center`;
+            upBtn.innerHTML = `강화 (${GOLD_ICON}${cLv}G)`;
+            upBtn.addEventListener('click', () => {
+              state.gold -= cLv;
+              state.weaponLevels[idx] = getWeaponLevel(idx) + 1;
+              Sound.playUpgrade();
+              saveState(); updateUI(); renderPanelList(true);
+            });
+            actions.appendChild(upBtn);
+          } else if (unlocked) {
+            const buyBtn = document.createElement('button');
+            buyBtn.type = 'button';
+            buyBtn.disabled = state.gold < w.cost;
+            buyBtn.className = `tac-btn ${state.gold >= w.cost ? 'tac-btn-gold' : ''} w-full rounded-lg py-1.5 text-[11px] font-bold cursor-pointer flex items-center justify-center`;
+            buyBtn.innerHTML = `구매 및 장착 (${GOLD_ICON}${w.cost}G)`;
+            buyBtn.addEventListener('click', () => {
+              state.gold -= w.cost;
+              state.ownedWeapons.push(idx);
               state.weaponTier = idx;
               Sound.playUpgrade();
-              showToast(`${w.icon} ${w.name} 장착 완료!`);
-              saveState(); updateUI(); renderUpgradeList(); renderArmoryModal();
+              showToast(`🎉 [${w.name}] 구매 및 장착!`);
+              saveState(); updateUI(); renderPanelList(true);
             });
-            actions.appendChild(eqBtn);
+            actions.appendChild(buyBtn);
+          } else {
+            const lockWrap = document.createElement('div');
+            lockWrap.className = 'w-full rounded-lg bg-[#0a111d] border border-white/10 p-1.5';
+            lockWrap.innerHTML = `
+              <div class="flex items-center justify-between text-[10px] font-bold text-[#94a3b8] mb-1">
+                <span>🔒 ${prevW ? `${prevW.name} Lv.${w.reqPrevLv} 필요` : '잠김'}</span>
+                <span class="text-[#7be8ff]">${prevW ? `${prevLv}/${w.reqPrevLv}` : ''}</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-[#1e293b] overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#0284c7] to-[#7be8ff]" style="width:${progPct}%"></div>
+              </div>
+            `;
+            actions.appendChild(lockWrap);
           }
-          const cLv = upgradeCost.weaponLv(idx);
-          const upBtn = document.createElement('button');
-          upBtn.disabled = state.gold < cLv;
-          upBtn.className = 'matte-btn flex-1 rounded-lg py-1.5 text-xs font-bold text-[#ffd166] cursor-pointer';
-          upBtn.innerHTML = `강화 (${GOLD_ICON}${cLv})`;
-          upBtn.addEventListener('click', () => {
-            if (state.gold < cLv) return;
-            state.gold -= cLv;
-            state.weaponLevels[idx] = getWeaponLevel(idx) + 1;
-            Sound.playUpgrade();
-            saveState(); updateUI(); renderUpgradeList(); renderArmoryModal();
-          });
-          actions.appendChild(upBtn);
-        } else if (unlocked) {
-          const buyBtn = document.createElement('button');
-          buyBtn.disabled = state.gold < w.cost;
-          buyBtn.className = 'matte-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#ffd166] cursor-pointer';
-          buyBtn.innerHTML = `구매 및 장착 (${GOLD_ICON}${w.cost} 골드)`;
-          buyBtn.addEventListener('click', () => {
-            if (state.gold < w.cost) return;
-            state.gold -= w.cost;
-            state.ownedWeapons.push(idx);
-            state.weaponTier = idx;
-            Sound.playUpgrade();
-            showToast(`🎉 신규 총기 [${w.name}] 구매 및 장착!`);
-            saveState(); updateUI(); renderUpgradeList(); renderArmoryModal();
-          });
-          actions.appendChild(buyBtn);
-        } else {
-          const lockInfo = document.createElement('div');
-          lockInfo.className = 'w-full rounded-lg bg-[#0b101d] border border-white/5 py-1.5 text-center text-[11px] font-bold text-[#64748b]';
-          lockInfo.textContent = `🔒 ${prevW ? `${prevW.name} Lv.${w.reqPrevLv} 달성 시 해금` : '잠김'}`;
-          actions.appendChild(lockInfo);
-        }
+          list.appendChild(card);
+        });
+      } else if (activeTab === 'ally') {
+        const tip = document.createElement('div');
+        tip.className = 'rounded-xl bg-[#0a111d] border border-[#ff5cc8]/30 p-2.5 text-[11px] text-[#cbd5e1] leading-relaxed';
+        tip.textContent = '동료는 웨이브 클리어 보상 스킬 카드에서 랜덤으로 등장하며, 영입하면 메카 라쿤을 실시간으로 따라다니며 엄호합니다.';
+        list.appendChild(tip);
 
-        container.appendChild(card);
-      });
+        ALLY_META.forEach(meta => {
+          const owned = state.allies.find(a => a.id === meta.id);
+          const card = document.createElement('div');
+          card.className = `tac-card ${owned ? 'tac-card-active' : 'opacity-70'} rounded-xl p-2.5 flex items-center gap-2.5`;
+          card.innerHTML = `
+            <div class="w-10 h-10 rounded-lg bg-[#0b1322] border border-white/10 flex items-center justify-center text-xl shrink-0">${meta.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-[#f8fafc]">${meta.name} <span class="text-[10px] text-[#94a3b8]">(${meta.role})</span></span>
+                <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${owned ? 'bg-[#ff5cc8]/20 border border-[#ff5cc8]/50 text-[#ff9ce0]' : 'bg-[#0a111d] border border-white/10 text-[#64748b]'}">${owned ? `Lv.${owned.level}` : '미영입'}</span>
+              </div>
+              <div class="text-[10px] text-[#94a3b8] mt-0.5 leading-snug">${meta.desc}</div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      } else {
+        // 'manage' tab: Stats + Quick Settings + Reset
+        const stats = document.createElement('div');
+        stats.className = 'tac-card rounded-xl p-3 grid grid-cols-2 gap-2 text-xs';
+        stats.innerHTML = `
+          <div><div class="text-[10px] text-[#94a3b8]">진행 웨이브</div><div class="font-bold text-[#f8fafc]">CH ${state.chapter} · ${state.wave}웨이브</div></div>
+          <div><div class="text-[10px] text-[#94a3b8]">실시간 성능</div><div class="font-bold text-[#7be8ff] tabular-nums">${fpsDisplay} FPS</div></div>
+          <div><div class="text-[10px] text-[#94a3b8]">총기 피해 / 연사</div><div class="font-bold text-[#ffd166]">${getDuckDamage()} / ${getDuckFireRate().toFixed(1)}초당</div></div>
+          <div><div class="text-[10px] text-[#94a3b8]">치명타 / 폭발 Lv</div><div class="font-bold text-[#ff9ce0]">${Math.round(getDuckCritChance() * 100)}% / Lv.${state.explosiveLv || 0}</div></div>
+        `;
+        list.appendChild(stats);
+
+        const ctrlGrid = document.createElement('div');
+        ctrlGrid.className = 'grid grid-cols-2 gap-1.5';
+        const makeManageBtn = (label, cls, fn) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `tac-btn ${cls} rounded-lg py-2 px-2 text-xs font-bold cursor-pointer`;
+          b.textContent = label;
+          b.addEventListener('click', fn);
+          return b;
+        };
+        ctrlGrid.appendChild(makeManageBtn(fullAuto ? '🤖 풀자동 ON' : '🤖 풀자동 OFF', fullAuto ? 'tac-btn-gold' : '', () => { toggleFullAuto(); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn(autoFire ? '🎯 자동사격 ON' : '🎯 자동사격 OFF', autoFire ? 'tac-btn-cyan' : '', () => { autoFire = !autoFire; updateUI(); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn(`⏩ 배속: ${gameSpeed}×`, '', () => { cycleSpeed(); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn(camMode === 'close' ? '🎥 시야: 기본' : '🎥 시야: 넓게', '', () => { toggleCamMode(); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn('🔍 축소 (-)', '', () => { adjustZoom(-0.22); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn('🔍 확대 (+)', '', () => { adjustZoom(0.22); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn(Sound.isMuted() ? '🔇 음향 OFF' : '🔊 음향 ON', '', () => { toggleSound(); renderPanelList(true); }));
+        ctrlGrid.appendChild(makeManageBtn(joyMode === 'auto' ? '🕹️ 스틱: 자동' : (joyMode === 'on' ? '🕹️ 스틱: 켜짐' : '🕹️ 스틱: 숨김'), '', () => { cycleJoystickMode(); renderPanelList(true); }));
+        list.appendChild(ctrlGrid);
+
+        const resetCard = document.createElement('button');
+        resetCard.type = 'button';
+        resetCard.className = 'tac-btn w-full rounded-xl py-2.5 text-xs font-bold text-[#fca5a5] border-[#ef4444]/45 cursor-pointer mt-1';
+        resetCard.textContent = '↺ 모든 진행 상황 초기화 (0원 · 기지 단독)';
+        resetCard.addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
+        list.appendChild(resetCard);
+      }
+
+      if (preserveScroll) list.scrollTop = prevTop;
     }
 
     function openSkillModal(rewardGold, rewardScrap) {
@@ -1179,7 +1972,7 @@
       picks.forEach((card) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'matte-btn rounded-xl p-4 text-left flex flex-col justify-between gap-2 cursor-pointer border-white/15 hover:border-[#00f0ff]';
+        btn.className = 'tac-btn rounded-xl p-4 text-left flex flex-col justify-between gap-2 cursor-pointer border-white/15 hover:border-[#00f0ff]';
         const isAlly = card.tag === '동료';
         btn.innerHTML = `
           <div>
@@ -1196,7 +1989,7 @@
         container.appendChild(btn);
         autoSkillButtonsRef.push(btn);
       });
-
+      if (window.innerWidth < 900) closePanel();
       modal.classList.remove('hidden');
       if (fullAuto) prepareAutoSkillPick();
     }
@@ -1226,7 +2019,7 @@
       autoSkillTargetIdx = -1;
       saveState();
       updateUI();
-      renderUpgradeList();
+      if (panelOpen) renderPanelList(true);
       if (fullAuto) {
         fullAutoStage = 'prep';
         fullAutoTimer = 0.55;
@@ -1256,12 +2049,15 @@
         spawnQueue.push(type);
       }
       if (w % 5 === 0) spawnQueue.push('boss');
+      waveTotalEnemies = spawnQueue.length;
 
       Sound.playWaveStart();
       showToast(`🌙 웨이브 ${w} 시작! 고철봇 무리가 몰려옵니다!`);
       if (fullAuto) {
         fullAutoStage = 'combat';
         fullAutoStatusText = '자동 방어 중';
+      } else if (window.innerWidth < 900) {
+        closePanel();
       }
       updateUI();
     }
@@ -1424,26 +2220,40 @@
       const nowSec = performance.now() * 0.001;
       state.allies.forEach((ally, idx) => {
         if (!allyRuntime[ally.id]) {
-          allyRuntime[ally.id] = { x: (idx - 1) * 55, y: 78, aimAngle: 0, cd: 0.4, muzzleFlash: 0, bobPhase: idx * 2 };
+          allyRuntime[ally.id] = {
+            x: duck.x + (idx - 1) * 42,
+            y: duck.y + 28,
+            aimAngle: duck.aimAngle,
+            cd: 0.4,
+            muzzleFlash: 0,
+            bobPhase: idx * 2
+          };
         }
         const rt = allyRuntime[ally.id];
-        rt.bobPhase += dt * (ally.id === 'owl' ? 6 : 4);
+        rt.bobPhase += dt * (ally.id === 'owl' ? 6 : 4.8);
         if (rt.muzzleFlash > 0) rt.muzzleFlash -= dt;
 
-        // Positioning
+        let tx = duck.x, ty = duck.y, followSpeed = 5.5;
         if (ally.id === 'fox') {
-          const ang = nowSec * 0.55;
-          rt.x += (Math.cos(ang) * 115 - rt.x) * Math.min(1, dt * 4);
-          rt.y += (Math.sin(ang) * 85 - rt.y) * Math.min(1, dt * 4);
+          const flankAngle = duck.aimAngle + Math.PI * 0.78 + Math.sin(nowSec * 1.4) * 0.25;
+          tx = duck.x + Math.cos(flankAngle) * 54;
+          ty = duck.y + Math.sin(flankAngle) * 42;
+          followSpeed = 5.2;
         } else if (ally.id === 'bear') {
-          rt.x += (-58 - rt.x) * Math.min(1, dt * 4);
-          rt.y += (82 - rt.y) * Math.min(1, dt * 4);
+          const guardAngle = duck.aimAngle - 0.65;
+          tx = duck.x + Math.cos(guardAngle) * 46;
+          ty = duck.y + Math.sin(guardAngle) * 36;
+          followSpeed = 4.6;
         } else {
-          const tx = duck.x + Math.cos(nowSec * 2.2) * 38;
-          const ty = duck.y + Math.sin(nowSec * 2.2) * 28 - 18;
-          rt.x += (tx - rt.x) * Math.min(1, dt * 6);
-          rt.y += (ty - rt.y) * Math.min(1, dt * 6);
+          tx = duck.x + Math.cos(nowSec * 2.4) * 40;
+          ty = duck.y + Math.sin(nowSec * 2.4) * 30 - 16;
+          followSpeed = 7.0;
         }
+
+        tx = Math.max(-540, Math.min(540, tx));
+        ty = Math.max(-355, Math.min(355, ty));
+        rt.x += (tx - rt.x) * Math.min(1, dt * followSpeed);
+        rt.y += (ty - rt.y) * Math.min(1, dt * followSpeed);
 
         if (phase !== 'night' || !enemies.length) return;
         rt.cd -= dt;
@@ -1522,14 +2332,12 @@
     // 10. FULL AUTO AI ENGINE
     // =========================================================================
     function runOneAutoPrepAction() {
-      // 1. Repair base if HP below 75%
       if (state.baseHp < state.baseMaxHp * 0.75 && state.gold >= upgradeCost.repair()) {
         state.gold -= upgradeCost.repair();
         state.baseHp = state.baseMaxHp;
-        Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList();
+        Sound.playUpgrade(); saveState(); updateUI();
         return true;
       }
-      // 2. Buy & equip next unlocked weapon automatically when Full Auto is ON
       for (let i = WEAPON_TIERS.length - 1; i >= 1; i--) {
         if (!state.ownedWeapons.includes(i) && isWeaponUnlockedToBuy(i) && state.gold >= WEAPON_TIERS[i].cost) {
           state.gold -= WEAPON_TIERS[i].cost;
@@ -1537,26 +2345,24 @@
           state.weaponTier = i;
           Sound.playUpgrade();
           showToast(`🤖 풀자동: [${WEAPON_TIERS[i].name}] 자동 구매·장착!`);
-          saveState(); updateUI(); renderUpgradeList();
+          saveState(); updateUI();
           return true;
         }
       }
-      // 3. Level up current weapon toward next weapon unlock threshold
       const nextW = WEAPON_TIERS[state.weaponTier + 1];
       const curLv = getWeaponLevel(state.weaponTier);
       const cWep = upgradeCost.weaponLv(state.weaponTier);
       if (nextW && !state.ownedWeapons.includes(state.weaponTier + 1) && curLv < nextW.reqPrevLv && state.gold >= cWep) {
         state.gold -= cWep;
         state.weaponLevels[state.weaponTier] = curLv + 1;
-        Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList();
+        Sound.playUpgrade(); saveState(); updateUI();
         return true;
       }
-      // 4. Unlock turret slot or install/upgrade turret with scrap
       const unlocked = state.unlockedTurretSlots || 0;
       if (unlocked < TURRET_SLOTS.length && state.scrap >= upgradeCost.unlockSlot(unlocked)) {
         state.scrap -= upgradeCost.unlockSlot(unlocked);
         state.unlockedTurretSlots = unlocked + 1;
-        Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList();
+        Sound.playUpgrade(); saveState(); updateUI();
         return true;
       }
       for (let i = 0; i < unlocked; i++) {
@@ -1564,7 +2370,7 @@
           const types = ['gatling', 'mortar', 'cryo'];
           state.scrap -= upgradeCost.turretInstall();
           state.turrets[i] = { type: types[i % 3], level: 1, aimAngle: 0 };
-          Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList();
+          Sound.playUpgrade(); saveState(); updateUI();
           return true;
         }
       }
@@ -1573,11 +2379,10 @@
         if (t && state.scrap >= upgradeCost.turretUpgrade(t.level)) {
           state.scrap -= upgradeCost.turretUpgrade(t.level);
           t.level++;
-          Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList();
+          Sound.playUpgrade(); saveState(); updateUI();
           return true;
         }
       }
-      // 5. Gold upgrades priority
       const goldActions = [
         { cost: upgradeCost.dmg(), fn: () => { state.gold -= upgradeCost.dmg(); state.dmgLv++; } },
         { cost: upgradeCost.rate(), fn: () => { state.gold -= upgradeCost.rate(); state.rateLv++; } },
@@ -1588,7 +2393,7 @@
 
       if (goldActions[0] && state.gold >= goldActions[0].cost) {
         goldActions[0].fn();
-        Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList();
+        Sound.playUpgrade(); saveState(); updateUI();
         return true;
       }
       return false;
@@ -1607,11 +2412,8 @@
         fullAutoTimer -= dt;
         if (fullAutoTimer <= 0) {
           const didAct = runOneAutoPrepAction();
-          if (didAct) {
-            fullAutoTimer = 0.25;
-          } else {
-            startNightWave();
-          }
+          fullAutoTimer = didAct ? 0.25 : 0.4;
+          if (!didAct) startNightWave();
         }
       }
     }
@@ -1620,7 +2422,16 @@
     // 11. MAIN SIMULATION UPDATE LOOP
     // =========================================================================
     function update(rawDt) {
-      const dt = rawDt * gameSpeed;
+      const steps = gameSpeed >= 3 ? Math.ceil(gameSpeed / 1.75) : 1;
+      const stepRawDt = rawDt / steps;
+      const stepDt = (rawDt * gameSpeed) / steps;
+      for (let s = 0; s < steps; s++) {
+        if (phase === 'gameover') break;
+        stepSimulation(stepDt, stepRawDt);
+      }
+    }
+
+    function stepSimulation(dt, rawDt) {
       if (screenShake > 0) screenShake = Math.max(0, screenShake - rawDt * 24);
       if (duck.muzzleFlash > 0) duck.muzzleFlash -= dt;
       if (duck.recoil > 0) duck.recoil = Math.max(0, duck.recoil - dt * 6.5);
@@ -1628,18 +2439,22 @@
 
       updateFullAuto(rawDt);
 
-      // Mecha Raccoon Movement
       let mx = 0, my = 0;
       if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
       if (keys['KeyS'] || keys['ArrowDown']) my += 1;
       if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+      if (joy.active) {
+        mx += joy.vx;
+        my += joy.vy;
+      }
 
-      if (mx !== 0 || my !== 0) {
+      if (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05) {
         const len = Math.hypot(mx, my);
+        const norm = len > 1 ? 1 / len : 1;
         const speed = 215;
-        duck.x = Math.max(-520, Math.min(520, duck.x + (mx / len) * speed * dt));
-        duck.y = Math.max(-340, Math.min(340, duck.y + (my / len) * speed * dt));
+        duck.x = Math.max(-520, Math.min(520, duck.x + mx * norm * speed * dt));
+        duck.y = Math.max(-340, Math.min(340, duck.y + my * norm * speed * dt));
         duck.waddlePhase += dt * 15;
       } else if (fullAuto && phase === 'night' && enemies.length) {
         let nearest = enemies[0], bestD = Infinity;
@@ -1662,7 +2477,7 @@
         duck.waddlePhase += dt * 2.2;
       }
 
-      // Smooth 2.5D Camera Follow & Zoom Interpolation
+      // Smooth 2.5D Camera Follow & Zoom
       const followStrength = Math.max(0, Math.min(1, (cam.targetZoom - 0.96) / 0.56));
       const targetCamX = Math.max(-340, Math.min(340, duck.x * 0.72 * followStrength));
       const targetCamY = Math.max(-230, Math.min(230, duck.y * 0.72 * followStrength));
@@ -1732,7 +2547,7 @@
 
       updateAllies(dt);
 
-      // Update Bullets & Collisions
+      // Update Bullets
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.x += b.vx * dt;
@@ -1752,19 +2567,15 @@
               spawnParticles(b.x, b.y, b.color, 3);
               if (b.explosiveR > 0) spawnExplosion(b.x, b.y, b.explosiveR, b.dmg * 0.65);
 
-              if (b.pierceLeft > 0) {
-                b.pierceLeft--;
-              } else {
-                remove = true;
-                break;
-              }
+              if (b.pierceLeft > 0) b.pierceLeft--;
+              else { remove = true; break; }
             }
           }
         }
         if (remove) bullets.splice(i, 1);
       }
 
-      // Update Enemies & Base Attacks
+      // Update Enemies
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         if (e.hp <= 0) {
@@ -1829,16 +2640,14 @@
         phase = 'day';
         saveState();
         updateUI();
-        renderUpgradeList();
+        if (panelOpen) renderPanelList(true);
         openSkillModal(rewardGold, rewardScrap);
       }
     }
 
     // =========================================================================
-    // 12. 2.5D -> 3D-EXTRUSION CYBERPUNK DIORAMA RENDERER (WITH DYNAMIC PARALLAX)
+    // 12. 2.5D -> 3D-EXTRUSION CYBERPUNK DIORAMA RENDERER
     // =========================================================================
-
-    // Low-poly 3D extruded prism with directional cast shadow & camera-relative 2.5D perspective parallax
     function drawBox3D(cx, cy, z, w, d, h, topCol, frontCol, sideCol, strokeCol = '#090d16', castShadow = true, perspX = 0) {
       const dIso = d * Y_SQUASH;
       const x0 = cx - w * 0.5;
@@ -1874,61 +2683,35 @@
       ctx.strokeStyle = strokeCol;
       ctx.lineWidth = 1.6;
 
-      // Dynamic 3D side wall (left or right face becomes visible depending on camera angle!)
       if (perspX < -0.008) {
         ctx.fillStyle = sideCol;
         ctx.beginPath();
-        ctx.moveTo(bx1, byF);
-        ctx.lineTo(bx1, byB);
-        ctx.lineTo(tx1, tyB);
-        ctx.lineTo(tx1, tyF);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.moveTo(bx1, byF); ctx.lineTo(bx1, byB); ctx.lineTo(tx1, tyB); ctx.lineTo(tx1, tyF);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (perspX > 0.008) {
         ctx.fillStyle = sideCol;
         ctx.beginPath();
-        ctx.moveTo(bx0, byF);
-        ctx.lineTo(bx0, byB);
-        ctx.lineTo(tx0, tyB);
-        ctx.lineTo(tx0, tyF);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.moveTo(bx0, byF); ctx.lineTo(bx0, byB); ctx.lineTo(tx0, tyB); ctx.lineTo(tx0, tyF);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       }
 
-      // Main front vertical wall
       ctx.fillStyle = frontCol;
       ctx.beginPath();
-      ctx.moveTo(bx0, byF);
-      ctx.lineTo(bx1, byF);
-      ctx.lineTo(tx1, tyF);
-      ctx.lineTo(tx0, tyF);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.moveTo(bx0, byF); ctx.lineTo(bx1, byF); ctx.lineTo(tx1, tyF); ctx.lineTo(tx0, tyF);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Top roof face
       ctx.fillStyle = topCol;
       ctx.beginPath();
-      ctx.moveTo(tx0, tyB);
-      ctx.lineTo(tx1, tyB);
-      ctx.lineTo(tx1, tyF);
-      ctx.lineTo(tx0, tyF);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.moveTo(tx0, tyB); ctx.lineTo(tx1, tyB); ctx.lineTo(tx1, tyF); ctx.lineTo(tx0, tyF);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Crisp specular highlight along front-top edge
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(tx0 + 1, tyF);
-      ctx.lineTo(tx1 - 1, tyF);
+      ctx.moveTo(tx0 + 1, tyF); ctx.lineTo(tx1 - 1, tyF);
       ctx.stroke();
     }
 
-    // Low-poly 3D extruded cylinder with subtle camera parallax
     function drawCylinder3D(cx, cy, z, r, h, topCol, sideColLeft, sideColRight, rimCol = '#090d16', perspX = 0) {
       const rY = r * Y_SQUASH;
       const baseX = cx + perspX * z;
@@ -1959,7 +2742,6 @@
       ctx.stroke();
     }
 
-    // Helper: Build octagonal beveled fortress perimeter path in local screen coords
     function traceOctagonPath(c, hw, hh, cutX, cutY, yOff = 0) {
       c.beginPath();
       c.moveTo(-hw + cutX, -hh + yOff);
@@ -1975,15 +2757,15 @@
 
     function render() {
       const now = performance.now();
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = stageW;
+      const h = stageH;
       const sx = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
       const sy = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
 
       ctx.save();
       ctx.translate(sx, sy);
 
-      // 1. Deep Cyberpunk Void Background & Isometric Tactical Grid
+      // 1. Background & Tactical Grid
       ctx.fillStyle = phase === 'night' ? '#070b14' : '#0b1222';
       ctx.fillRect(-20, -20, w + 40, h + 40);
 
@@ -2001,7 +2783,7 @@
       }
       ctx.stroke();
 
-      // 2. 3D Extruded Octagonal Cyberpunk Fortress District & Recessed Alleys
+      // 2. 3D Extruded Octagonal Cyberpunk Fortress Deck
       const arenaCenter = worldToScreen(0, 0);
       ctx.save();
       ctx.translate(arenaCenter.x, arenaCenter.y);
@@ -2012,12 +2794,10 @@
       const cutY = hh * 0.28;
       const slabDepth = 42 * viewScale;
 
-      // Deep ambient drop shadow beneath the floating 3D fortress slab
       ctx.fillStyle = 'rgba(2, 4, 10, 0.75)';
       traceOctagonPath(ctx, hw * 1.02, hh * 1.03, cutX, cutY, slabDepth + 14 * viewScale);
       ctx.fill();
 
-      // 3D Thick Front Cliff Facets (Left-Front Bevel, Center-Front Wall, Right-Front Bevel)
       const cliffFaces = [
         { pts: [[-hw, hh - cutY], [-hw + cutX, hh]], col: '#141e33' },
         { pts: [[-hw + cutX, hh], [hw - cutX, hh]],  col: '#1e2c47' },
@@ -2029,15 +2809,10 @@
         ctx.strokeStyle = '#070b14';
         ctx.lineWidth = 2.2 * viewScale;
         ctx.beginPath();
-        ctx.moveTo(p0[0], p0[1]);
-        ctx.lineTo(p1[0], p1[1]);
-        ctx.lineTo(p1[0], p1[1] + slabDepth);
-        ctx.lineTo(p0[0], p0[1] + slabDepth);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+        ctx.lineTo(p1[0], p1[1] + slabDepth); ctx.lineTo(p0[0], p0[1] + slabDepth);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // Cyber structural ribs & glowing vents on cliff facets
         for (let k = 1; k <= 4; k++) {
           const t = k / 5;
           const vx = p0[0] + (p1[0] - p0[0]) * t;
@@ -2045,15 +2820,13 @@
           ctx.strokeStyle = 'rgba(0, 210, 255, 0.22)';
           ctx.lineWidth = 1.8 * viewScale;
           ctx.beginPath();
-          ctx.moveTo(vx, vy + 4 * viewScale);
-          ctx.lineTo(vx, vy + slabDepth - 4 * viewScale);
+          ctx.moveTo(vx, vy + 4 * viewScale); ctx.lineTo(vx, vy + slabDepth - 4 * viewScale);
           ctx.stroke();
           ctx.fillStyle = k % 2 === 0 ? 'rgba(0, 240, 255, 0.6)' : 'rgba(255, 92, 200, 0.6)';
           ctx.fillRect(vx - 3 * viewScale, vy + slabDepth * 0.42, 6 * viewScale, 4 * viewScale);
         }
       });
 
-      // Top Fortress Deck Surface
       const deckGrad = ctx.createLinearGradient(-hw, -hh, hw, hh);
       if (phase === 'night') {
         deckGrad.addColorStop(0, '#1b2640');
@@ -2068,12 +2841,10 @@
       traceOctagonPath(ctx, hw, hh, cutX, cutY, 0);
       ctx.fill();
 
-      // Clip inside top deck for roads, tactical grid & surface markings
       ctx.save();
       traceOctagonPath(ctx, hw - 2, hh - 2, cutX, cutY, 0);
       ctx.clip();
 
-      // Subtle district deck panel lines
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
       ctx.lineWidth = 1.2 * viewScale;
       const tileStep = 110 * viewScale;
@@ -2088,22 +2859,18 @@
       const halfW = WORLD_W * 0.48 * viewScale;
       const halfH = WORLD_H * 0.48 * Y_SQUASH * viewScale;
 
-      // Elevated Concrete Sidewalk Curbs along 4-way Alleys
       ctx.fillStyle = phase === 'night' ? '#1f2b45' : '#283859';
       ctx.fillRect(-halfW, -rwH * 0.5 - 8 * viewScale, halfW * 2, rwH + 16 * viewScale);
       ctx.fillRect(-rwV * 0.5 - 10 * viewScale, -halfH, rwV + 20 * viewScale, halfH * 2);
 
-      // Recessed Asphalt Surface
       ctx.fillStyle = phase === 'night' ? '#0d121f' : '#121929';
       ctx.fillRect(-halfW, -rwH * 0.5, halfW * 2, rwH);
       ctx.fillRect(-rwV * 0.5, -halfH, rwV, halfH * 2);
 
-      // Inner curb shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
       ctx.fillRect(-halfW, -rwH * 0.5, halfW * 2, 6 * viewScale);
       ctx.fillRect(-rwV * 0.5, -halfH, 6 * viewScale, halfH * 2);
 
-      // Neon curb edge lines (Cyan horizontal, Magenta vertical)
       ctx.lineWidth = 2.4 * viewScale;
       ctx.strokeStyle = '#00f0ff';
       ctx.beginPath();
@@ -2117,7 +2884,6 @@
       ctx.moveTo( rwV * 0.5, -halfH); ctx.lineTo( rwV * 0.5, halfH);
       ctx.stroke();
 
-      // Dashed center lanes
       ctx.strokeStyle = 'rgba(255, 214, 102, 0.42)';
       ctx.lineWidth = 2.2 * viewScale;
       ctx.setLineDash([16 * viewScale, 14 * viewScale]);
@@ -2127,7 +2893,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Directional Neon Chevrons along the 4 lanes
       const chevPulse = 0.45 + 0.45 * Math.sin(now * 0.005);
       ctx.lineWidth = 2.4 * viewScale;
       [-1, 1].forEach(dir => {
@@ -2151,7 +2916,6 @@
         }
       });
 
-      // Inner Defense Perimeter Ring
       ctx.setLineDash([12 * viewScale, 10 * viewScale]);
       ctx.strokeStyle = 'rgba(0, 210, 255, 0.3)';
       ctx.lineWidth = 2 * viewScale;
@@ -2159,18 +2923,15 @@
       ctx.ellipse(0, 0, 340 * viewScale, 340 * Y_SQUASH * viewScale, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-
       ctx.restore();
 
-      // Bright 3D Armored Perimeter Rim Border
       ctx.lineWidth = 3.5 * viewScale;
       ctx.strokeStyle = phase === 'night' ? '#00d2ff' : '#38bdf8';
       traceOctagonPath(ctx, hw, hh, cutX, cutY, 0);
       ctx.stroke();
-
       ctx.restore();
 
-      // 3. Scorch Decals (Ground Layer)
+      // 3. Scorch Decals
       groundDecals.forEach(d => {
         const p = worldToScreen(d.x, d.y);
         ctx.save();
@@ -2182,7 +2943,7 @@
         ctx.restore();
       });
 
-      // 4. Energy Conduits to Unlocked Turrets Only (Ground Layer)
+      // 4. Energy Conduits to Unlocked Turrets
       const unlockedSlots = state.unlockedTurretSlots || 0;
       for (let i = 0; i < unlockedSlots; i++) {
         const slot = TURRET_SLOTS[i];
@@ -2205,31 +2966,20 @@
         ctx.restore();
       }
 
-      // 5. Base Ground Platform & Electric Field Aura
+      // 5. Base Platform & Electric Field Aura
       drawBasePlatform(now);
-      if ((state.baseTeslaLv || 0) > 0) {
-        drawBaseElectricField(now);
-      }
+      if ((state.baseTeslaLv || 0) > 0) drawBaseElectricField(now);
 
-      // 6. Unlocked 3D Turret Pads (Ground Layer)
+      // 6. Unlocked Turret Pads
       for (let i = 0; i < unlockedSlots; i++) {
         drawTurretPad(TURRET_SLOTS[i], state.turrets[i]);
       }
 
-      // 7. True 3D Depth-Sorted Entity & Architecture List (Real Y-Occlusion!)
+      // 7. Y-Sorted 3D Architecture & Entities
       const renderList = [];
+      CYBER_BUILDINGS.forEach((b, idx) => renderList.push({ y: b.y, draw: () => drawCyberBuilding3D(b, idx, now) }));
+      RIM_PYLONS.forEach((py, idx) => renderList.push({ y: py.y, draw: () => drawRimPylon3D(py, idx, now) }));
 
-      // 4 Multi-story 3D Cyberpunk Buildings
-      CYBER_BUILDINGS.forEach((b, idx) => {
-        renderList.push({ y: b.y, draw: () => drawCyberBuilding3D(b, idx, now) });
-      });
-
-      // 6 Rim 3D Low-Poly Cyber Pylons
-      RIM_PYLONS.forEach((py, idx) => {
-        renderList.push({ y: py.y, draw: () => drawRimPylon3D(py, idx, now) });
-      });
-
-      // 8 Tall 3D Streetlamps & 4 3D Road Barricades (Spaciously distributed)
       const lamps = [
         { x: -390, y: -88, color: '#00f0ff' }, { x: -390, y: 88, color: '#00f0ff' },
         { x:  390, y: -88, color: '#00f0ff' }, { x:  390, y: 88, color: '#00f0ff' },
@@ -2244,46 +2994,36 @@
       ];
       barricades.forEach(bc => renderList.push({ y: bc.y, draw: () => drawBarricade3D(bc, now) }));
 
-      // Central 3D Base Bunker (so characters can walk behind & in front of it!)
       renderList.push({ y: 0, draw: () => drawBaseBunker3D(now) });
-
-      // Unlocked 3D Turrets
       for (let i = 0; i < unlockedSlots; i++) {
         const t = state.turrets[i];
         if (t) renderList.push({ y: TURRET_SLOTS[i].y, draw: () => drawTurret(TURRET_SLOTS[i], t) });
       }
-
-      // Allies, Mecha Raccoon, Enemies
       state.allies.forEach(ally => {
         const rt = allyRuntime[ally.id];
         if (rt) renderList.push({ y: rt.y, draw: () => drawAlly(ally, rt) });
       });
       renderList.push({ y: duck.y, draw: () => drawDuck() });
-      enemies.forEach(e => {
-        renderList.push({ y: e.y, draw: () => drawEnemy(e) });
-      });
+      enemies.forEach(e => renderList.push({ y: e.y, draw: () => drawEnemy(e) }));
 
       renderList.sort((a, b) => a.y - b.y);
       renderList.forEach(item => item.draw());
 
-      // 8. Elevated 3D Bullets with Ground Shadow Dots
+      // 8. Elevated 3D Bullets with Ground Shadows
       bullets.forEach(b => {
         const p = worldToScreen(b.x, b.y);
         const zLift = 14 * viewScale;
         ctx.save();
-        // Ground shadow directly beneath projectile for crisp 3D height cue
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
         ctx.beginPath();
         ctx.ellipse(p.x, p.y + 4 * viewScale, b.r * 0.95 * viewScale, b.r * 0.55 * viewScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Elevated glowing bullet core
         ctx.fillStyle = b.color;
         ctx.beginPath();
         ctx.arc(p.x, p.y - zLift, b.r * viewScale, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3D Tracer tail
         ctx.strokeStyle = b.color;
         ctx.globalAlpha = 0.55;
         ctx.lineWidth = Math.max(1.6, b.r * 0.9 * viewScale);
@@ -2356,10 +3096,8 @@
       ctx.translate(cp.x, cp.y);
       ctx.scale(viewScale, viewScale);
 
-      // 1st Floor 3D Extruded Block (with live camera parallax!)
       drawBox3D(0, 0, 0, b.w, d, h1, '#2a3754', '#182136', '#101626', '#080c14', true, perspX);
 
-      // Recessed Glowing Windows on 1st Floor Front Wall (shifted to match parallax plane)
       const yFront = dIso * 0.5;
       const winShift = perspX * (h1 * 0.45);
       for (let wx = -b.w * 0.38; wx <= b.w * 0.28; wx += 24) {
@@ -2369,21 +3107,17 @@
         ctx.fillRect(wx + winShift, yFront - 24, 13, 9);
       }
 
-      // Front Neon Trim Bar
       ctx.fillStyle = b.neon;
       ctx.fillRect(-b.w * 0.46 + perspX * 6, yFront - 6, b.w * 0.92, 3.8);
 
-      // Side 3D Generator & Twin Plasma Cylinders
       drawBox3D(b.w * 0.5 + 16, 4, 0, 26, 38, 26, '#283550', '#161e30', '#0e1422', '#080c14', true, perspX);
       ctx.fillStyle = b.accent;
       ctx.fillRect(b.w * 0.5 + 6 + perspX * 14, 4 + 38 * Y_SQUASH * 0.5 - 18, 16, 2.5);
       ctx.fillRect(b.w * 0.5 + 6 + perspX * 14, 4 + 38 * Y_SQUASH * 0.5 - 11, 16, 2.5);
       drawCylinder3D(b.w * 0.5 + 16, -16, 0, 8, 22, b.neon, '#1d2b44', '#0f172a', '#090d16', perspX);
 
-      // 2nd Floor Stacked 3D Rooftop Unit
       drawBox3D(-8, -2, h1, b.w * 0.74, d * 0.72, h2, '#354566', '#212c45', '#151d30', '#090d16', false, perspX);
 
-      // Spinning 3D Exhaust Fan on 2nd Floor Roof
       const roofShift = perspX * (h1 + h2);
       const fanY = -2 - h1 - h2;
       ctx.save();
@@ -2401,7 +3135,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Elevated 3D Neon Billboard mounted on Steel Struts
       const signShift = perspX * (h1 + h2 + 16);
       const signY = yFront * 0.72 - h1 - h2 - 24;
       ctx.strokeStyle = '#64748b';
@@ -2416,15 +3149,13 @@
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.roundRect(-48 + signShift, signY, 78, 23, 4);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = flicker ? b.neon : '#475569';
       ctx.font = 'bold 11px "Noto Sans KR"';
       ctx.textAlign = 'center';
       ctx.fillText(b.label, -9 + signShift, signY + 15.5);
 
-      // Tall Rooftop Antenna & Blinking Beacon
       const antTopShift = perspX * (h1 + h2 + 34);
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2;
@@ -2436,7 +3167,6 @@
       ctx.beginPath();
       ctx.arc(-b.w * 0.32 + antTopShift, -h1 - h2 - 38, 4.4, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.restore();
     }
 
@@ -2471,25 +3201,21 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // Ground neon light pool
       const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
       grad.addColorStop(0, lp.color === '#00f0ff' ? 'rgba(0,240,255,0.24)' : 'rgba(255,92,200,0.24)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.ellipse(0, 0, 32, 32 * Y_SQUASH, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Cast shadow of pole
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18, 9); ctx.stroke();
 
-      // 3D base pedestal & tall steel pole
       drawCylinder3D(0, 0, 0, 5, 5, '#475569', '#334155', '#1e293b');
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 3.2;
       ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -38); ctx.lineTo(10, -38); ctx.stroke();
 
-      // Glowing lamp head
       ctx.fillStyle = lp.color;
       ctx.beginPath(); ctx.roundRect(6, -41, 10, 5, 2); ctx.fill();
       ctx.restore();
@@ -2508,7 +3234,6 @@
       ctx.fillRect(-3, yFront - 11, 6, 8);
       ctx.fillRect(7, yFront - 11, 5, 8);
 
-      // Blinking beacon on top
       const on = Math.sin(now * 0.008) > 0;
       ctx.fillStyle = on ? '#fbbf24' : '#78350f';
       ctx.beginPath(); ctx.arc(0, -16, 3.2, 0, Math.PI * 2); ctx.fill();
@@ -2521,19 +3246,15 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // Ground cast shadow under raised fortress deck
       ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
       ctx.beginPath(); ctx.ellipse(5, 10, BASE_RADIUS + 8, (BASE_RADIUS + 8) * Y_SQUASH, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Thick 3D Cylindrical Armored Base Deck
       drawCylinder3D(0, 0, 0, BASE_RADIUS, 14, '#2a3954', '#1d2a40', '#111a2b', '#00d2ff');
 
-      // Inner Yellow Tactical Ring on Top Deck
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, -14, BASE_RADIUS * 0.74, BASE_RADIUS * 0.74 * Y_SQUASH, 0, 0, Math.PI * 2); ctx.stroke();
 
-      // 4 Corner 3D Tesla Coils when Base Electric Field is installed
       if ((state.baseTeslaLv || 0) > 0) {
         const coilAngles = [0.6, 2.54, 3.74, 5.68];
         coilAngles.forEach(a => {
@@ -2544,7 +3265,6 @@
           ctx.beginPath(); ctx.arc(cx, cy - 18, 3.5 + Math.sin(now * 0.015) * 1, 0, Math.PI * 2); ctx.fill();
         });
       }
-
       ctx.restore();
     }
 
@@ -2556,10 +3276,8 @@
       ctx.scale(viewScale, viewScale);
 
       const deckZ = 14;
-      // Main 3D Command Bunker Block with live camera parallax
       drawBox3D(0, -2, deckZ, 58, 44, 34, '#475569', '#2b384e', '#1a2333', '#090d16', false, perspX);
 
-      // Front Blast Door & Glowing Command Visor Window
       const yFront = -2 + 44 * Y_SQUASH * 0.5 - deckZ;
       const frontMid = perspX * (deckZ + 16);
       ctx.fillStyle = '#0f172a';
@@ -2567,10 +3285,8 @@
       ctx.fillStyle = '#00f0ff';
       ctx.fillRect(-17 + frontMid, yFront - 26, 34, 6);
 
-      // Upper 3D Reactor Core Cylinder on Roof
       drawCylinder3D(-6, -4, deckZ + 34, 13, 12, '#38bdf8', '#0284c7', '#0f172a', '#090d16', perspX);
 
-      // Spinning 3D Radar Dish on Roof
       const roofShift = perspX * (deckZ + 34);
       ctx.save();
       ctx.translate(16 + roofShift, -6 - deckZ - 34);
@@ -2631,11 +3347,9 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // Cast shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath(); ctx.ellipse(4, 5, 28, 28 * Y_SQUASH, 0, 0, Math.PI * 2); ctx.fill();
 
-      // 3D Raised Cylindrical Turret Pad
       drawCylinder3D(0, 0, 0, 26, 8, '#26344d', '#1a2438', '#0f1624', turret ? '#00d2ff' : '#64748b');
 
       if (!turret) {
@@ -2654,11 +3368,9 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // 3D Armored Turret Base & Head on Pad (z = 8)
       drawCylinder3D(0, 0, 8, 15, 10, '#475569', '#334155', '#1e293b');
       drawBox3D(0, -1, 18, 22, 18, 14, '#64748b', '#334155', '#1e293b', '#090d16', false);
 
-      // Rotating 3D Gun Barrel
       ctx.save();
       ctx.translate(0, -26);
       ctx.rotate(turret.aimAngle);
@@ -2684,7 +3396,6 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // Directional ground shadow
       ctx.fillStyle = 'rgba(5, 8, 16, 0.48)';
       ctx.beginPath(); ctx.ellipse(5, 5, ally.id === 'bear' ? 18 : 14, 14 * Y_SQUASH, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -2750,11 +3461,9 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // Directional 3D Ground Shadow
       ctx.fillStyle = 'rgba(4, 7, 15, 0.5)';
       ctx.beginPath(); ctx.ellipse(6, 5, 17, 17 * Y_SQUASH, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Animated 3D Mecha Feet
       ctx.fillStyle = '#334155';
       ctx.strokeStyle = '#090d16';
       ctx.lineWidth = 1.6;
@@ -2763,19 +3472,15 @@
 
       ctx.translate(0, -bob);
 
-      // 3D Extruded Mecha Torso (Top highlight + Front armor + Shaded side)
       drawBox3D(0, 0, 4, 24, 18, 20, '#8193ab', '#5b6c82', '#3a4759', '#090d16', false);
 
-      // Glowing Chest Reactor Plate on Front Wall
       ctx.fillStyle = '#f59e0b';
       ctx.fillRect(-7, -15, 12, 7);
       ctx.fillStyle = '#fef08a';
       ctx.fillRect(-4, -13, 6, 3);
 
-      // 3D Extruded Raccoon Head
       drawBox3D(0, 0, 24, 23, 18, 16, '#b0c0d4', '#8697ad', '#566578', '#090d16', false);
 
-      // 3D Pointed Raccoon Ears on Top of Head
       [-7, 7].forEach(ex => {
         ctx.fillStyle = '#94a3b8';
         ctx.strokeStyle = '#090d16';
@@ -2785,13 +3490,11 @@
         ctx.closePath(); ctx.fill(); ctx.stroke();
       });
 
-      // Glowing Cyber Visor on Front Face of Head
       ctx.fillStyle = '#0f172a';
       ctx.beginPath(); ctx.roundRect(-9, -35, 16, 8, 2); ctx.fill();
       ctx.fillStyle = '#00f0ff';
       ctx.fillRect(-7, -33, 12, 4);
 
-      // Weapon Rendering with distinct shapes, recoil, pump-action, and barrel spin
       ctx.save();
       ctx.translate(0, -16);
       ctx.rotate(duck.aimAngle);
@@ -2845,7 +3548,6 @@
       ctx.translate(p.x, p.y);
       ctx.scale(viewScale, viewScale);
 
-      // Directional 3D Ground Shadow
       ctx.fillStyle = 'rgba(4, 7, 15, 0.45)';
       ctx.beginPath(); ctx.ellipse(5, 5, e.r * 1.05, e.r * Y_SQUASH, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -2857,13 +3559,11 @@
       const frontCol = isHit ? '#e2e8f0' : (isSlow ? '#0284c7' : e.color);
       const sideCol = isHit ? '#cbd5e1' : (isSlow ? '#0369a1' : '#3a1a22');
 
-      // 3D Extruded Scrap-Bot Chassis
       const bw = e.r * 1.85;
       const bd = e.r * 1.4;
       const bh = e.r * 1.45;
       drawBox3D(0, 0, 2, bw, bd, bh, topCol, frontCol, sideCol, '#090d16', false);
 
-      // Angry Glowing Robot Visor on Front Wall
       const yFront = bd * Y_SQUASH * 0.5 - 2;
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(-e.r * 0.58, yFront - bh * 0.68, e.r * 1.05, e.r * 0.36);
@@ -2871,12 +3571,10 @@
       ctx.fillRect(-e.r * 0.44, yFront - bh * 0.6, e.r * 0.24, e.r * 0.2);
       ctx.fillRect(e.r * 0.08, yFront - bh * 0.6, e.r * 0.24, e.r * 0.2);
 
-      // Boss Crown Spikes on Top
       if (e.type === 'boss') {
         drawBox3D(0, 0, 2 + bh, bw * 0.55, bd * 0.55, 10, '#ffd166', '#d97706', '#92400e', '#090d16', false);
       }
 
-      // Floating HP Bar above 3D height
       if (e.hp < e.maxHp || e.type === 'boss') {
         const hpW = e.r * 2.1;
         const hpY = -bh - bd * Y_SQUASH * 0.5 - (e.type === 'boss' ? 18 : 9);
@@ -2889,199 +3587,369 @@
     }
 
     // =========================================================================
-    // 13. EVENT LISTENERS & INITIALIZATION
+    // 13. CONTROL HELPERS & EVENT LISTENERS (CLEAN & BUG-FREE)
     // =========================================================================
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('keydown', (e) => {
-      keys[e.code] = true;
-      if (e.code === 'KeyF') toggleFullAuto();
-      if (e.code === 'KeyA' && !keys['ControlLeft']) {
-        // Only toggle auto-fire if user isn't holding A for left movement? Let's keep button + key 'T' or click, wait HUD says A.
-      }
-    });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-    function updatePointerFromEvent(clientX, clientY) {
-      pointer.screenX = clientX;
-      pointer.screenY = clientY;
-      const wPos = screenToWorld(clientX, clientY);
-      pointer.worldX = wPos.x;
-      pointer.worldY = wPos.y;
+    function cycleSpeed() {
+      speedIndex = (speedIndex + 1) % SPEED_STEPS.length;
+      gameSpeed = SPEED_STEPS[speedIndex];
+      updateUI();
+      showToast(`⏩ 게임 속도 ${gameSpeed}×`);
     }
 
-    canvas.addEventListener('mousedown', (e) => { pointer.down = true; updatePointerFromEvent(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', (e) => updatePointerFromEvent(e.clientX, e.clientY));
-    window.addEventListener('mouseup', () => { pointer.down = false; });
-
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length) {
-        pointer.down = true;
-        updatePointerFromEvent(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-    canvas.addEventListener('touchmove', (e) => {
-      if (e.touches.length) updatePointerFromEvent(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    canvas.addEventListener('touchend', () => { pointer.down = false; });
-
-    function toggleFullAuto() {
-      fullAuto = !fullAuto;
-      if (fullAuto) {
-        autoFire = true;
-        document.getElementById('autoFireBtn').textContent = '🎯 자동사격 ON';
-        fullAutoStage = phase === 'day' ? 'prep' : 'combat';
-        fullAutoTimer = 0.4;
-        fullAutoStatusText = phase === 'day' ? '자동 정비 중' : '자동 방어 중';
-        if (!document.getElementById('skillModal').classList.contains('hidden')) {
-          prepareAutoSkillPick();
-        }
-        showToast('🤖 풀자동 ON (강화·총기 교체·전투 자동 진행)');
-      } else {
-        fullAutoStage = 'idle';
-        showToast('🤖 풀자동 OFF (수동 모드)');
-      }
-      updateFullAutoBadge();
-    }
-
-    document.getElementById('fullAutoBtn').addEventListener('click', toggleFullAuto);
-
-    document.getElementById('autoFireBtn').addEventListener('click', () => {
-      autoFire = !autoFire;
-      const btn = document.getElementById('autoFireBtn');
-      btn.textContent = autoFire ? '🎯 자동사격 ON' : '🎯 자동사격 OFF';
-      btn.classList.toggle('text-[#7be8ff]', autoFire);
-      btn.classList.toggle('text-[#94a3b8]', !autoFire);
-    });
-
-    document.getElementById('speedBtn').addEventListener('click', () => {
-      gameSpeed = gameSpeed === 1 ? 2 : 1;
-      document.getElementById('speedBtn').textContent = `⏩ ${gameSpeed}x`;
-    });
-
-    document.getElementById('camModeBtn').addEventListener('click', () => {
+    function toggleCamMode() {
       camMode = camMode === 'close' ? 'wide' : 'close';
       cam.targetZoom = camMode === 'close' ? 1.52 : 0.96;
       const btn = document.getElementById('camModeBtn');
-      btn.textContent = camMode === 'close' ? '🎥 시야: 기본' : '🎥 시야: 넓게';
+      if (btn) btn.textContent = camMode === 'close' ? '🎥 시야: 기본' : '🎥 시야: 넓게';
+      updateUI();
       showToast(camMode === 'close' ? '🎥 근접 2.5D 추적 시야 활성화' : '🎥 전체 전술 시야 활성화');
-    });
+    }
 
     function adjustZoom(delta) {
       cam.targetZoom = Math.max(0.72, Math.min(2.4, +(cam.targetZoom + delta).toFixed(2)));
       camMode = cam.targetZoom <= 1.05 ? 'wide' : 'close';
       const btn = document.getElementById('camModeBtn');
       if (btn) btn.textContent = camMode === 'close' ? '🎥 시야: 기본' : '🎥 시야: 넓게';
+      updateUI();
       showToast(`🔍 화면 배율 ${Math.round(cam.targetZoom * 100)}%`);
     }
 
-    document.getElementById('zoomInBtn').addEventListener('click', () => adjustZoom(0.22));
-    document.getElementById('zoomOutBtn').addEventListener('click', () => adjustZoom(-0.22));
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      adjustZoom(e.deltaY < 0 ? 0.14 : -0.14);
-    }, { passive: false });
-
-    document.getElementById('soundBtn').addEventListener('click', () => {
+    function toggleSound() {
       const next = !Sound.isMuted();
       Sound.setMuted(next);
-      document.getElementById('soundBtn').textContent = next ? '🔇 음향 OFF' : '🔊 음향 ON';
-    });
+      const btn = document.getElementById('soundBtn');
+      if (btn) btn.textContent = next ? '🔇 음향 OFF' : '🔊 음향 ON';
+      showToast(next ? '🔇 음향 꺼짐' : '🔊 음향 켜짐');
+    }
 
-    const startWaveBtnEl = document.getElementById('startWaveBtn');
-    if (startWaveBtnEl) {
-      startWaveBtnEl.addEventListener('click', () => {
-        if (typeof startNightWave === 'function') {
-          startNightWave();
+    function cycleJoystickMode() {
+      joyMode = joyMode === 'auto' ? 'on' : (joyMode === 'on' ? 'off' : 'auto');
+      resetJoystick();
+      updateJoystickVisibility();
+      showToast(joyMode === 'auto' ? '🕹️ 조이스틱: 모바일 자동' : (joyMode === 'on' ? '🕹️ 조이스틱: 항상 표시' : '🕹️ 조이스틱: 숨김'));
+    }
+
+    function updatePointerFromEvent(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.screenX = clientX - rect.left;
+      pointer.screenY = clientY - rect.top;
+      const wPos = screenToWorld(pointer.screenX, pointer.screenY);
+      pointer.worldX = wPos.x;
+      pointer.worldY = wPos.y;
+    }
+
+    function resetJoystick() {
+      joy.active = false;
+      joy.usingMouse = false;
+      joy.touchId = null;
+      joy.vx = 0;
+      joy.vy = 0;
+      const joyKnobEl = document.getElementById('joyKnob');
+      if (joyKnobEl) joyKnobEl.style.transform = 'translate(0px, 0px)';
+    }
+
+    function updateJoystickVisual(clientX, clientY) {
+      const joyBaseEl = document.getElementById('joyBase');
+      const joyKnobEl = document.getElementById('joyKnob');
+      if (!joyBaseEl || !joyKnobEl) return;
+      const rect = joyBaseEl.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > joy.maxR) {
+        dx = (dx / dist) * joy.maxR;
+        dy = (dy / dist) * joy.maxR;
+      }
+      const norm = dist / joy.maxR;
+      if (norm < 0.12) {
+        joy.vx = 0;
+        joy.vy = 0;
+      } else {
+        const curved = (norm - 0.12) / 0.88;
+        joy.vx = (dx / dist) * Math.min(1, curved);
+        joy.vy = (dy / dist) * Math.min(1, curved);
+      }
+      joyKnobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    function bindEvents() {
+      const tacPop = document.getElementById('tacticalPopover');
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        syncFloatingOverlays();
+        updateJoystickVisibility();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (e.code === 'KeyF') toggleFullAuto();
+        if (e.code === 'Escape') {
+          if (tacticalOpen) {
+            tacticalOpen = false;
+            tacPop?.classList.add('hidden');
+          } else if (panelOpen) {
+            closePanel();
+          }
         }
       });
-    }
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          const isAct = b.dataset.tab === activeTab;
-          b.classList.toggle('text-[#7be8ff]', isAct);
-          b.classList.toggle('border-[#00d2ff]/70', isAct);
-          b.classList.toggle('text-[#cbd5e1]', !isAct);
-        });
-        renderUpgradeList();
+      // Canvas aiming & zoom
+      canvas.addEventListener('mousedown', (e) => {
+        if (tacticalOpen) {
+          tacticalOpen = false;
+          tacPop?.classList.add('hidden');
+        }
+        pointer.down = true;
+        updatePointerFromEvent(e.clientX, e.clientY);
       });
-    });
+      window.addEventListener('mousemove', (e) => updatePointerFromEvent(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { pointer.down = false; });
 
-    // Armory Modal Open / Close
-    function openArmory() {
-      renderArmoryModal();
-      document.getElementById('armoryModal').classList.remove('hidden');
+      canvas.addEventListener('touchstart', (e) => {
+        if (tacticalOpen) {
+          tacticalOpen = false;
+          tacPop?.classList.add('hidden');
+        }
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === joy.touchId) continue;
+          if (aimTouchId === null) {
+            aimTouchId = t.identifier;
+            pointer.down = true;
+            updatePointerFromEvent(t.clientX, t.clientY);
+            break;
+          }
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (aimTouchId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === aimTouchId) {
+            updatePointerFromEvent(t.clientX, t.clientY);
+            break;
+          }
+        }
+      }, { passive: true });
+      const releaseAimTouch = (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === aimTouchId) {
+            aimTouchId = null;
+            pointer.down = false;
+            break;
+          }
+        }
+      };
+      canvas.addEventListener('touchend', releaseAimTouch);
+      canvas.addEventListener('touchcancel', releaseAimTouch);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        adjustZoom(e.deltaY < 0 ? 0.14 : -0.14);
+      }, { passive: false });
+
+      // Virtual Joystick
+      const joyBaseEl = document.getElementById('joyBase');
+      if (joyBaseEl) {
+        joyBaseEl.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const t = e.changedTouches[0];
+          if (!t) return;
+          joy.active = true;
+          joy.usingMouse = false;
+          joy.touchId = t.identifier;
+          updateJoystickVisual(t.clientX, t.clientY);
+        }, { passive: false });
+        joyBaseEl.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          joy.active = true;
+          joy.usingMouse = true;
+          updateJoystickVisual(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (joy.active && joy.usingMouse) updateJoystickVisual(e.clientX, e.clientY);
+        });
+        window.addEventListener('mouseup', () => {
+          if (joy.active && joy.usingMouse) resetJoystick();
+        });
+        window.addEventListener('touchmove', (e) => {
+          if (!joy.active || joy.usingMouse) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier === joy.touchId) {
+              updateJoystickVisual(t.clientX, t.clientY);
+              break;
+            }
+          }
+        }, { passive: true });
+        window.addEventListener('touchend', (e) => {
+          if (!joy.active || joy.usingMouse) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === joy.touchId) {
+              resetJoystick();
+              break;
+            }
+          }
+        });
+        window.addEventListener('touchcancel', resetJoystick);
+      }
+
+      // Top HUD Buttons
+      document.getElementById('speedBtn')?.addEventListener('click', cycleSpeed);
+      document.getElementById('fullAutoBtn')?.addEventListener('click', toggleFullAuto);
+      document.getElementById('autoFireBtn')?.addEventListener('click', () => {
+        autoFire = !autoFire;
+        updateUI();
+        showToast(autoFire ? '🎯 자동사격 ON' : '🎯 자동사격 OFF');
+      });
+      document.getElementById('topMenuBtn')?.addEventListener('click', () => togglePanelTab('manage'));
+      document.getElementById('waveBadgeBtn')?.addEventListener('click', () => openPanel('manage'));
+
+      document.getElementById('tacticalBtn')?.addEventListener('click', () => {
+        tacticalOpen = !tacticalOpen;
+        tacPop?.classList.toggle('hidden', !tacticalOpen);
+      });
+      document.getElementById('closeTacticalBtn')?.addEventListener('click', () => {
+        tacticalOpen = false;
+        tacPop?.classList.add('hidden');
+      });
+      document.getElementById('camModeBtn')?.addEventListener('click', toggleCamMode);
+      document.getElementById('zoomInBtn')?.addEventListener('click', () => adjustZoom(0.22));
+      document.getElementById('zoomOutBtn')?.addEventListener('click', () => adjustZoom(-0.22));
+      document.getElementById('soundBtn')?.addEventListener('click', toggleSound);
+      document.getElementById('joystickToggleBtn')?.addEventListener('click', cycleJoystickMode);
+      document.getElementById('resetBtn')?.addEventListener('click', () => {
+        tacticalOpen = false;
+        tacPop?.classList.add('hidden');
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+
+      // Floating Quick Pill Actions
+      const runQuickBuy = () => {
+        const qb = getQuickBuyInfo();
+        if (qb.canAfford && qb.run) {
+          qb.run();
+          saveState();
+          updateUI();
+          if (panelOpen) renderPanelList(true);
+        }
+      };
+      document.getElementById('quickBuyBtn')?.addEventListener('click', runQuickBuy);
+      document.getElementById('weaponQuickBtn')?.addEventListener('click', () => openPanel('armory'));
+
+      document.getElementById('battleActionBtn')?.addEventListener('click', () => {
+        if (phase === 'day') {
+          startNightWave();
+        } else if (window.innerWidth < 900 && panelOpen) {
+          closePanel();
+        } else {
+          showToast(`⚔️ 방어전 진행 중 (남은 적 ${spawnQueue.length + enemies.length}기)`);
+        }
+      });
+
+      // Bottom 5-Tab Bar
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => togglePanelTab(btn.dataset.tab));
+      });
+
+      // Panel Internal 6-Tab Strip
+      document.querySelectorAll('.panel-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          syncTabHighlights();
+          renderPanelList(false);
+        });
+      });
+
+      // Buy Multiplier Selector (+1 / +10 / MAX)
+      document.querySelectorAll('.buy-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          buyMode = btn.dataset.buy;
+          syncTabHighlights();
+          renderPanelList(true);
+        });
+      });
+
+      document.getElementById('closePanelBtn')?.addEventListener('click', closePanel);
+
+      // Reset Modal
+      document.getElementById('cancelResetBtn')?.addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+      document.getElementById('confirmResetBtn')?.addEventListener('click', () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        state = createInitialState();
+        phase = 'day';
+        enemies = [];
+        bullets = [];
+        spawnQueue = [];
+        groundDecals = [];
+        lightningArcs = [];
+        allyRuntime = {};
+        waveTotalEnemies = 0;
+        duck.x = 0; duck.y = 44;
+        document.getElementById('resetModal').classList.add('hidden');
+        document.getElementById('skillModal').classList.add('hidden');
+        document.getElementById('gameOverModal').classList.add('hidden');
+        showToast('↺ 초기화 완료! (0원 · 기지 단독 시작)');
+        updateUI();
+        if (panelOpen) renderPanelList(false);
+      });
+
+      // Game Over Modal
+      document.getElementById('retryWaveBtn')?.addEventListener('click', () => {
+        state.baseHp = state.baseMaxHp;
+        phase = 'day';
+        enemies = [];
+        bullets = [];
+        spawnQueue = [];
+        groundDecals = [];
+        lightningArcs = [];
+        document.getElementById('gameOverModal').classList.add('hidden');
+        saveState();
+        updateUI();
+        if (panelOpen) renderPanelList(false);
+      });
+      document.getElementById('fullRestartBtn')?.addEventListener('click', () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        state = createInitialState();
+        phase = 'day';
+        enemies = [];
+        bullets = [];
+        spawnQueue = [];
+        groundDecals = [];
+        lightningArcs = [];
+        allyRuntime = {};
+        waveTotalEnemies = 0;
+        duck.x = 0; duck.y = 44;
+        document.getElementById('gameOverModal').classList.add('hidden');
+        updateUI();
+        if (panelOpen) renderPanelList(false);
+      });
     }
-    document.getElementById('weaponTierBadge').addEventListener('click', openArmory);
-    document.getElementById('openArmoryBtn').addEventListener('click', openArmory);
-    document.getElementById('closeArmoryBtn').addEventListener('click', () => {
-      document.getElementById('armoryModal').classList.add('hidden');
-    });
-
-    // Reset Modal
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      document.getElementById('resetModal').classList.remove('hidden');
-    });
-    document.getElementById('cancelResetBtn').addEventListener('click', () => {
-      document.getElementById('resetModal').classList.add('hidden');
-    });
-    document.getElementById('confirmResetBtn').addEventListener('click', () => {
-      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-      state = createInitialState();
-      phase = 'day';
-      enemies = [];
-      bullets = [];
-      spawnQueue = [];
-      groundDecals = [];
-      lightningArcs = [];
-      allyRuntime = {};
-      duck.x = 0; duck.y = 44;
-      document.getElementById('resetModal').classList.add('hidden');
-      document.getElementById('skillModal').classList.add('hidden');
-      document.getElementById('gameOverModal').classList.add('hidden');
-      showToast('↺ 초기화 완료! (0원 · 기지 단독 시작)');
-      updateUI();
-      renderUpgradeList();
-    });
-
-    // Game Over Actions
-    document.getElementById('retryWaveBtn').addEventListener('click', () => {
-      state.baseHp = state.baseMaxHp;
-      phase = 'day';
-      enemies = [];
-      bullets = [];
-      spawnQueue = [];
-      groundDecals = [];
-      lightningArcs = [];
-      document.getElementById('gameOverModal').classList.add('hidden');
-      saveState();
-      updateUI();
-      renderUpgradeList();
-    });
-    document.getElementById('fullRestartBtn').addEventListener('click', () => {
-      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-      state = createInitialState();
-      phase = 'day';
-      enemies = [];
-      bullets = [];
-      spawnQueue = [];
-      groundDecals = [];
-      lightningArcs = [];
-      allyRuntime = {};
-      duck.x = 0; duck.y = 44;
-      document.getElementById('gameOverModal').classList.add('hidden');
-      updateUI();
-      renderUpgradeList();
-    });
 
     // Main Animation Loop
     let lastTime = 0;
     function gameLoop(ts) {
       const rawDt = lastTime ? Math.min(0.1, (ts - lastTime) / 1000) : 0.016;
       lastTime = ts;
+
+      fpsAccum += rawDt;
+      fpsFrames++;
+      if (fpsAccum >= 0.5) {
+        fpsDisplay = Math.round(fpsFrames / fpsAccum);
+        const fpsPill = document.getElementById('fpsPill');
+        if (fpsPill) fpsPill.textContent = `${fpsDisplay} FPS`;
+        fpsAccum = 0;
+        fpsFrames = 0;
+      }
+
       update(rawDt);
       render();
       requestAnimationFrame(gameLoop);
@@ -3090,9 +3958,12 @@
     window.onload = function () {
       try {
         loadState();
+        bindEvents();
         resizeCanvas();
+        syncFloatingOverlays();
+        updateJoystickVisibility();
+        syncTabHighlights();
         updateUI();
-        renderUpgradeList();
         requestAnimationFrame(gameLoop);
       } catch (err) {
         console.error('Game initialization error:', err);
