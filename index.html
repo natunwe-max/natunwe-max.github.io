@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>메카 라쿤: 스크랩 디펜스 v0.0.0.3</title>
+  <title>메카 라쿤: 스크랩 디펜스 v0.0.0.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -118,11 +118,11 @@
         <div class="matte-panel flex items-center gap-3 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold">
           <div class="flex items-center gap-1 text-[#f2c14e]" title="골드">
             <span class="inline-block h-3.5 w-3.5 rounded-full bg-[#e3b03d] border-2 border-[#8c6414]"></span>
-            <span id="goldText">120</span>
+            <span id="goldText">0</span>
           </div>
           <div class="flex items-center gap-1 text-[#9fb5b8]" title="고철">
             <span class="inline-block h-3.5 w-3.5 rounded-sm bg-[#8fa4a8] border-2 border-[#475558] rotate-12"></span>
-            <span id="scrapText">30</span>
+            <span id="scrapText">0</span>
           </div>
         </div>
       </div>
@@ -179,7 +179,7 @@
         🔫 Lv.1 리볼버
       </div>
       <div id="versionBadge" class="rounded-lg bg-[#142030]/90 border border-[#00d2ff]/60 px-2 py-1 text-[11px] font-bold text-[#7be8ff]">
-        v0.0.0.3
+        v0.0.0.5
       </div>
     </div>
   </header>
@@ -201,13 +201,13 @@
             🤖 메카 무장
           </button>
           <button id="tabTurret" class="matte-btn rounded-lg px-2.5 py-1 text-xs font-bold">
-            🏗️ 방어 포탑 (슬롯 4)
+            🏗️ 방어 포탑 (0/4)
           </button>
           <button id="tabBase" class="matte-btn rounded-lg px-2.5 py-1 text-xs font-bold">
             🛡️ 기지 정비
           </button>
         </div>
-        <span class="hidden sm:inline text-[11px] text-[#b8b3a5]">낮에는 자유롭게 업그레이드 · 포탑은 기지 주변 4개 슬롯에 자동 배치</span>
+        <span class="hidden sm:inline text-[11px] text-[#b8b3a5]">낮에는 자유롭게 업그레이드 · 고철로 포탑 슬롯 해금 후 배치</span>
       </div>
 
       <!-- Tab Contents -->
@@ -502,8 +502,8 @@
 
   const DEFAULT_STATE = () => ({
     wave: 1,
-    gold: 130,
-    scrap: 35,
+    gold: 0,
+    scrap: 0,
     baseHp: 220,
     baseMaxHp: 220,
     weaponTier: 0,
@@ -519,8 +519,9 @@
     bonusCritChance: 0,
     bonusPierce: 0,
     explosiveRounds: 0,
+    unlockedTurretSlots: 0,
     turrets: [
-      { type: 'mg', level: 1 },
+      null,
       null,
       null,
       null
@@ -548,6 +549,11 @@
         state = Object.assign(DEFAULT_STATE(), parsed);
         if (!Array.isArray(state.turrets) || state.turrets.length !== 4) {
           state.turrets = [null, null, null, null];
+        }
+        if (typeof parsed.unlockedTurretSlots !== 'number') {
+          let maxBuilt = 0;
+          state.turrets.forEach((t, idx) => { if (t) maxBuilt = idx + 1; });
+          state.unlockedTurretSlots = maxBuilt;
         }
       }
     } catch (e) {}
@@ -589,6 +595,7 @@
     crit:   () => Math.round(70 * Math.pow(1.55, state.critLv - 1)),
     baseHp: () => Math.round(65 * Math.pow(1.45, state.baseLv - 1)),
     repair: () => Math.max(15, Math.round((state.baseMaxHp - state.baseHp) * 0.35)),
+    unlockSlot: (unlockedCount) => [25, 60, 110, 180][unlockedCount] || 999,
     buildTurret: (type) => type === 'mg' ? 20 : (type === 'emp' ? 30 : 40),
     upgTurret: (lv) => Math.round(18 * Math.pow(1.55, lv - 1))
   };
@@ -774,7 +781,7 @@
         state.scrap += 25;
       }
     },
-    { id: 'bonus_gold', icon: '🪙', title: '전리품 약탈', desc: '골드 +90, 고철 +20 즉시 획득', tag: '경제', apply: () => { state.gold += 90; state.scrap += 20; } }
+    { id: 'bonus_gold', icon: '💰', title: '전리품 약탈', desc: '골드 +90, 고철 +20 즉시 획득', tag: '경제', apply: () => { state.gold += 90; state.scrap += 20; } }
   ];
 
   function openSkillModal(goldReward, scrapReward) {
@@ -917,7 +924,8 @@
       }
     }
 
-    const emptyIdx = state.turrets.findIndex(t => t === null);
+    const unlocked = state.unlockedTurretSlots || 0;
+    const emptyIdx = state.turrets.findIndex((t, idx) => idx < unlocked && t === null);
     if (emptyIdx !== -1) {
       const desiredType = emptyIdx === 1 ? 'emp' : (emptyIdx === 2 ? 'mortar' : 'mg');
       const cost = upgradeCost.buildTurret(desiredType);
@@ -926,6 +934,15 @@
         state.turrets[emptyIdx] = { type: desiredType, level: 1 };
         Sound.playUpgrade();
         showToast(`🤖 ${TURRET_SLOTS[emptyIdx].label} 자동 건설!`);
+        return true;
+      }
+    } else if (unlocked < 4) {
+      const unlockCost = upgradeCost.unlockSlot(unlocked);
+      if (state.scrap >= unlockCost) {
+        state.scrap -= unlockCost;
+        state.unlockedTurretSlots = unlocked + 1;
+        Sound.playUpgrade();
+        showToast(`🔓 ${TURRET_SLOTS[unlocked].label} 슬롯 자동 해금!`);
         return true;
       }
     } else {
@@ -1646,16 +1663,19 @@
     // Central Base Concrete Pad
     drawBasePlatform();
 
-    // Fixed Turret Slot Pads
+    // Unlocked Turret Slot Pads only (base-only at game start)
+    const unlockedSlots = state.unlockedTurretSlots || 0;
     TURRET_SLOTS.forEach((slot, idx) => {
-      drawTurretPad(slot, state.turrets[idx]);
+      if (idx < unlockedSlots) {
+        drawTurretPad(slot, state.turrets[idx]);
+      }
     });
 
     // 2. Depth-sorted 2.5D entities
     const renderList = [];
     TURRET_SLOTS.forEach((slot, idx) => {
       const t = state.turrets[idx];
-      if (t) renderList.push({ y: slot.y, draw: () => drawTurret(slot, t) });
+      if (idx < unlockedSlots && t) renderList.push({ y: slot.y, draw: () => drawTurret(slot, t) });
     });
     renderList.push({ y: duck.y, draw: () => drawDuck() });
     enemies.forEach(e => {
@@ -1714,8 +1734,11 @@
   }
 
   function drawCyberConduits(now) {
+    const unlockedSlots = state.unlockedTurretSlots || 0;
+    if (unlockedSlots <= 0) return;
     const baseP = worldToScreen(0, 0);
     TURRET_SLOTS.forEach((slot, idx) => {
+      if (idx >= unlockedSlots) return;
       const sp = worldToScreen(slot.x, slot.y);
       const active = !!state.turrets[idx];
       ctx.save();
@@ -2451,8 +2474,15 @@
     if (wtBadge) {
       wtBadge.textContent = `${wt.icon} ${wt.name}${state.weaponTier === WEAPON_TIERS.length - 1 ? ' (최종)' : ''}`;
     }
+    const tabTurretBtn = document.getElementById('tabTurret');
+    if (tabTurretBtn) {
+      tabTurretBtn.textContent = `🏗️ 방어 포탑 (${state.unlockedTurretSlots || 0}/4)`;
+    }
     updateFullAutoBadge();
   }
+
+  const GOLD_ICON = '<span class="inline-block h-3 w-3 shrink-0 rounded-full bg-[#e3b03d] border-2 border-[#8c6414] mr-1.5"></span>';
+  const SCRAP_ICON = '<span class="inline-block h-3 w-3 shrink-0 rounded-sm bg-[#8fa4a8] border-2 border-[#475558] rotate-12 mr-1.5"></span>';
 
   function createCardButton({ title, sub, costText, canAfford, onClick, icon, badge }) {
     const btn = document.createElement('button');
@@ -2464,7 +2494,7 @@
         ${badge ? `<span class="rounded bg-[#2b2e26] px-1.5 py-0.5 text-[10px] font-bold text-[#d9a441]">${badge}</span>` : ''}
       </div>
       <div class="text-[11px] text-[#c7c2b6] mb-1.5">${sub}</div>
-      <div class="text-xs font-black ${canAfford ? 'text-[#f2c14e]' : 'text-[#9c9689]'}">${costText}</div>
+      <div class="flex items-center text-xs font-black ${canAfford ? 'text-[#f2c14e]' : 'text-[#9c9689]'}">${costText}</div>
     `;
     btn.addEventListener('click', onClick);
     return btn;
@@ -2490,7 +2520,7 @@
         title: isMaxWeapon ? '양손 미니건 (최종 완료)' : `총기 교체 → ${nextW.name}`,
         badge: isMaxWeapon ? 'MAX' : `단계 ${wtIdx + 1}/${WEAPON_TIERS.length}`,
         sub: nextW.desc,
-        costText: isMaxWeapon ? '최종 병기 장착중' : `🪙 ${nextW.cost} 골드`,
+        costText: isMaxWeapon ? '최종 병기 장착중' : `${GOLD_ICON}${nextW.cost} 골드`,
         canAfford: !isMaxWeapon && state.gold >= nextW.cost,
         onClick: () => {
           state.gold -= nextW.cost;
@@ -2507,7 +2537,7 @@
       list.appendChild(createCardButton({
         icon: '🔫', title: '공격력 강화', badge: `Lv.${state.dmgLv}`,
         sub: `현재 피해: ${getDuckDamage()}`,
-        costText: `🪙 ${cDmg} 골드`, canAfford: state.gold >= cDmg,
+        costText: `${GOLD_ICON}${cDmg} 골드`, canAfford: state.gold >= cDmg,
         onClick: () => { state.gold -= cDmg; state.dmgLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
       }));
 
@@ -2515,7 +2545,7 @@
       list.appendChild(createCardButton({
         icon: '⚡', title: '연사력 강화', badge: `Lv.${state.rateLv}`,
         sub: `초당 ${getDuckFireRate().toFixed(1)}발`,
-        costText: `🪙 ${cRate} 골드`, canAfford: state.gold >= cRate,
+        costText: `${GOLD_ICON}${cRate} 골드`, canAfford: state.gold >= cRate,
         onClick: () => { state.gold -= cRate; state.rateLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
       }));
 
@@ -2524,7 +2554,7 @@
       list.appendChild(createCardButton({
         icon: '🔱', title: '멀티샷', badge: maxedMulti ? 'MAX' : `Lv.${state.multiLv}`,
         sub: `동시 발사 ${getDuckMultishot()}발`,
-        costText: maxedMulti ? '최대 강화' : `🪙 ${cMulti} 골드`, canAfford: !maxedMulti && state.gold >= cMulti,
+        costText: maxedMulti ? '최대 강화' : `${GOLD_ICON}${cMulti} 골드`, canAfford: !maxedMulti && state.gold >= cMulti,
         onClick: () => { state.gold -= cMulti; state.multiLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
       }));
 
@@ -2532,7 +2562,7 @@
       list.appendChild(createCardButton({
         icon: '🏹', title: '관통 탄환', badge: `Lv.${state.pierceLv}`,
         sub: `적 +${getDuckPierce()}명 관통`,
-        costText: `🪙 ${cPierce} 골드`, canAfford: state.gold >= cPierce,
+        costText: `${GOLD_ICON}${cPierce} 골드`, canAfford: state.gold >= cPierce,
         onClick: () => { state.gold -= cPierce; state.pierceLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
       }));
 
@@ -2540,11 +2570,34 @@
       list.appendChild(createCardButton({
         icon: '🎯', title: '치명타 확률', badge: `Lv.${state.critLv}`,
         sub: `확률 ${Math.round(getCritChance() * 100)}%`,
-        costText: `🪙 ${cCrit} 골드`, canAfford: state.gold >= cCrit,
+        costText: `${GOLD_ICON}${cCrit} 골드`, canAfford: state.gold >= cCrit,
         onClick: () => { state.gold -= cCrit; state.critLv++; Sound.playUpgrade(); saveState(); updateUI(); renderUpgradeList(); }
       }));
     } else if (activeTab === 'turret') {
-      const emptyIdx = state.turrets.findIndex(t => t === null);
+      const unlocked = state.unlockedTurretSlots || 0;
+      const emptyIdx = state.turrets.findIndex((t, idx) => idx < unlocked && t === null);
+
+      if (unlocked < 4) {
+        const unlockCost = upgradeCost.unlockSlot(unlocked);
+        list.appendChild(createCardButton({
+          icon: '🔓',
+          title: `포탑 슬롯 #${unlocked + 1} 해금`,
+          badge: `${unlocked}/4 해금`,
+          sub: `${TURRET_SLOTS[unlocked].label} 구역 개방`,
+          costText: `${SCRAP_ICON}${unlockCost} 고철`,
+          canAfford: state.scrap >= unlockCost,
+          onClick: () => {
+            state.scrap -= unlockCost;
+            state.unlockedTurretSlots = unlocked + 1;
+            Sound.playUpgrade();
+            saveState();
+            updateUI();
+            renderUpgradeList();
+            showToast(`🔓 ${TURRET_SLOTS[unlocked].label} 슬롯 해금 완료!`);
+          }
+        }));
+      }
+
       if (emptyIdx !== -1) {
         const types = [
           { type: 'mg', icon: '🔫', name: '기관총 포탑 건설', desc: '빠른 단일 사격' },
@@ -2554,9 +2607,9 @@
         types.forEach(tt => {
           const cost = upgradeCost.buildTurret(tt.type);
           list.appendChild(createCardButton({
-            icon: tt.icon, title: tt.name, badge: `빈 슬롯`,
+            icon: tt.icon, title: tt.name, badge: `슬롯 #${emptyIdx + 1}`,
             sub: tt.desc,
-            costText: `🔩 ${cost} 고철`, canAfford: state.scrap >= cost,
+            costText: `${SCRAP_ICON}${cost} 고철`, canAfford: state.scrap >= cost,
             onClick: () => {
               state.scrap -= cost;
               state.turrets[emptyIdx] = { type: tt.type, level: 1 };
@@ -2571,7 +2624,7 @@
       }
 
       state.turrets.forEach((t, idx) => {
-        if (!t) return;
+        if (!t || idx >= unlocked) return;
         const cost = upgradeCost.upgTurret(t.level);
         const label = t.type === 'mg' ? '기관총' : (t.type === 'emp' ? 'EMP' : '박격포');
         list.appendChild(createCardButton({
@@ -2579,7 +2632,7 @@
           title: `${label} #${idx + 1} 강화`,
           badge: `Lv.${t.level}`,
           sub: '공격력/속도 상승',
-          costText: `🔩 ${cost} 고철`,
+          costText: `${SCRAP_ICON}${cost} 고철`,
           canAfford: state.scrap >= cost,
           onClick: () => {
             state.scrap -= cost;
@@ -2595,9 +2648,9 @@
       const needRepair = state.baseHp < state.baseMaxHp;
       const cRepair = upgradeCost.repair();
       list.appendChild(createCardButton({
-        icon: '🧰', title: '기지 수리', badge: `${Math.round((state.baseHp / state.baseMaxHp) * 100)}%`,
+        icon: '🔧', title: '기지 수리', badge: `${Math.round((state.baseHp / state.baseMaxHp) * 100)}%`,
         sub: 'HP 100%로 즉시 회복',
-        costText: needRepair ? `🪙 ${cRepair} 골드` : '수리 불필요',
+        costText: needRepair ? `${GOLD_ICON}${cRepair} 골드` : '수리 불필요',
         canAfford: needRepair && state.gold >= cRepair,
         onClick: () => {
           state.gold -= cRepair;
@@ -2613,8 +2666,7 @@
       list.appendChild(createCardButton({
         icon: '🛡️', title: '기지 장갑 증설', badge: `Lv.${state.baseLv}`,
         sub: `최대 HP +70 (현재 ${state.baseMaxHp})`,
-        costText: `🪙 ${cBase} 골드`,
-        canAfford: state.gold >= cBase,
+        costText: `${GOLD_ICON}${cBase} 골드`, canAfford: state.gold >= cBase,
         onClick: () => {
           state.gold -= cBase;
           state.baseLv++;
