@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>메카 라쿤: 스크랩 디펜스 v1.2.4.0</title>
+  <title>메카 라쿤: 스크랩 디펜스 v1.4.0.0</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
@@ -452,7 +452,7 @@
 
           <!-- Always-Visible Version Badge (right beside 자동 button) -->
           <div id="hudVersionBadge" class="pointer-events-none order-4 sm:order-2 sm:mr-auto shrink-0 whitespace-nowrap" style="display: inline-flex; align-items: center; background: #0a1628; border: 1.5px solid #00e5ff; color: #bff8ff; font-size: 11px; font-weight: 900; line-height: 1.2; padding: 3px 7px; border-radius: 7px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7), 0 0 8px rgba(0, 224, 255, 0.25); letter-spacing: 0.03em; font-variant-numeric: tabular-nums;">
-            v1.2.4.0
+            v1.4.0.0
           </div>
 
           <div class="order-2 sm:order-3 tac-bar rounded-lg px-2 py-1 flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[100px] sm:w-[164px]">
@@ -506,12 +506,12 @@
         <div class="flex items-center justify-between pb-1 border-b border-white/10">
           <span class="text-xs font-black text-[#e2e8f0]">전술 설정</span>
           <div class="flex items-center gap-1.5">
-            <span id="versionBadge" class="rounded bg-[#0a1628] border border-[#00e5ff]/50 px-1.5 py-0.5 text-[10px] font-bold text-[#bff8ff]">v1.2.4.0</span>
+            <span id="versionBadge" class="rounded bg-[#0a1628] border border-[#00e5ff]/50 px-1.5 py-0.5 text-[10px] font-bold text-[#bff8ff]">v1.4.0.0</span>
             <button id="closeTacticalBtn" type="button" class="text-xs font-bold text-[#94a3b8] hover:text-white px-1 cursor-pointer" title="닫기">✕</button>
           </div>
         </div>
         <button id="openMapManageBtn" type="button" class="tac-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#fde68a] cursor-pointer">
-          🗺️ 월드(맵) 선택 (1~10)
+          🗺️ 월드(맵) 선택
         </button>
         <button id="openSpeedTacBtn" type="button" class="tac-btn w-full rounded-lg py-1.5 text-xs font-bold text-[#7be8ff] cursor-pointer">
           ⏩ 배속 선택 (1×~10×)
@@ -679,7 +679,7 @@
       <!-- Panel Footer Status Line -->
       <div class="px-3 py-2 bg-[#0a111d] border-t border-white/10 flex items-center justify-between text-[11px] shrink-0">
         <span id="panelFooterStatus" class="text-[#94a3b8] truncate">전투 준비 중</span>
-        <span id="panelVersionBadge" class="text-[#7be8ff] font-bold shrink-0">v1.2.4.0</span>
+        <span id="panelVersionBadge" class="text-[#7be8ff] font-bold shrink-0">v1.4.0.0</span>
       </div>
     </aside>
   </div>
@@ -696,7 +696,7 @@
           CYBER DEFENSE
         </span>
         <span id="menuVersionBadge" class="inline-flex items-center rounded-md bg-[#0a1628] border border-[#00e5ff]/70 px-2 py-0.5 text-[11px] font-black text-[#bff8ff] tabular-nums shadow-md">
-          v1.2.4.0
+          v1.4.0.0
         </span>
       </div>
 
@@ -708,7 +708,7 @@
       <div class="text-center -mt-1">
         <h1 class="font-title menu-title-grad text-4xl sm:text-[42px] leading-none">메카 라쿤</h1>
         <p class="font-title text-lg sm:text-xl text-[#fde68a] tracking-widest mt-1">스크랩 디펜스</p>
-        <p class="text-[11px] text-[#94a3b8] mt-1.5">10개 월드 · 50라운드 · 10종 무기 성장형 2.5D 디펜스</p>
+        <p id="menuGameSummary" class="text-[11px] text-[#94a3b8] mt-1.5">성장형 2.5D 디펜스</p>
       </div>
 
       <!-- Compact Save Status Strip -->
@@ -739,7 +739,7 @@
           <span class="w-10 h-10 rounded-xl bg-[#1c0b2e]/85 border border-purple-300/50 flex items-center justify-center text-xl shrink-0">♾️</span>
           <div class="flex-1 min-w-0">
             <div class="font-title text-lg leading-tight text-[#f3e8ff]">무한 모드</div>
-            <div id="menuEndlessSub" class="text-[11px] font-bold text-[#e9d5ff]/85 truncate mt-0.5">월드 10 클리어 시 해금</div>
+            <div id="menuEndlessSub" class="text-[11px] font-bold text-[#e9d5ff]/85 truncate mt-0.5">스토리 클리어 시 해금</div>
           </div>
         </button>
 
@@ -811,7 +811,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-xs font-bold text-[#e2e8f0]">전부 오픈</div>
-            <div class="text-[10px] text-[#94a3b8]">월드 1~10 · 무한 · 무기 · 포탑 · 동료</div>
+            <div id="settingsUnlockAllDesc" class="text-[10px] text-[#94a3b8]">월드 · 무한 · 무기 · 포탑 · 동료</div>
           </div>
           <button id="settingsUnlockAllBtn" type="button" class="tac-btn rounded-lg px-3 py-1.5 text-xs font-black shrink-0 cursor-pointer">OFF</button>
         </div>
@@ -975,13 +975,16 @@
     });
 
     // =========================================================================
-    // 1. CONSTANTS, WORLD GEOMETRY, WEAPONS & 10-WORLD DEFINITIONS
+    // 1. CONSTANTS, WORLD GEOMETRY, WEAPONS & WORLD DEFINITIONS
     // =========================================================================
-    const VERSION = 'v1.2.4.0';
+    const VERSION = 'v1.4.0.0';
     const SAVE_KEY = 'mecha_raccoon_scrap_defense_v0017';
     const ENDLESS_SAVE_KEY = 'mecha_raccoon_endless_v1';
     const SETTINGS_KEY = 'mecha_raccoon_settings_v1';
     const ROUNDS_PER_MAP = 5;
+    const ORIGINAL_WORLD_COUNT = 10;
+    const FIRST_EXPANSION_WORLD_COUNT = 14;
+    const ENDLESS_WAVE_OFFSET = ORIGINAL_WORLD_COUNT * ROUNDS_PER_MAP;
     const SPEED_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     const AUTO_PREP_SECONDS = 10; // Real-time 10s countdown for auto-upgrade prep window
 
@@ -990,18 +993,6 @@
     const BASE_RADIUS = 52;
     const Y_SQUASH = 0.72;
 
-    const MAPS = [
-      { id: 'w1', shortName: 'W1' },
-      { id: 'w2', shortName: 'W2' },
-      { id: 'w3', shortName: 'W3' },
-      { id: 'w4', shortName: 'W4' },
-      { id: 'w5', shortName: 'W5' },
-      { id: 'w6', shortName: 'W6' },
-      { id: 'w7', shortName: 'W7' },
-      { id: 'w8', shortName: 'W8' },
-      { id: 'w9', shortName: 'W9' },
-      { id: 'w10', shortName: 'W10' }
-    ];
 
     const GOLD_ICON_HTML = '<span class="res-gold-icon"></span>';
     const SCRAP_ICON_HTML = '<span class="res-scrap-icon"></span>';
@@ -1040,6 +1031,7 @@
         name: '빗물시장', subtitle: '북쪽 골목과 꺾인 배달로', accent: '#67d9ca', signal: '#efaa70',
         floor: '#273238', edge: '#1a242b', structure: '#445658', backdrop: '#111b23', size: [670, 410, 0.19], surface: 'streets',
         lanes: [[[-.82,-.91],[-.82,-.25],[-.37,-.25],[0,0]],[[.95,.41],[.51,.41],[.51,.02],[0,0]],[[-.29,.93],[-.29,.47],[0,0]]],
+        reinforcements: [[3, [[.25,-.95],[-.04,-.60],[0,0]]]],
         props: [['stall',-.35,-.66,179,97,60,'NIGHT MARKET'],['stall',.36,-.65,198,112,83,'REPAIR'],['stall',.80,-.40,113,76,52,'NOODLES'],
           ['stall',-.68,.49,150,102,45,'SCRAP'],['stall',.47,.75,161,67,35,'DELIVERY',2],['stall',.10,-.43,69,42,28,'',4]]
       },
@@ -1047,6 +1039,7 @@
         name: '압축장 12', subtitle: '컨테이너 사이를 지그재그로 통과', accent: '#f1b358', signal: '#f07763',
         floor: '#38352e', edge: '#292722', structure: '#615040', backdrop: '#211b18', size: [750, 415, 0.10], surface: 'yard',
         lanes: [[[-.94,-.53],[-.43,-.53],[-.43,-.10],[0,0]],[[.94,.55],[.37,.55],[.37,.13],[0,0]],[[.53,-.93],[.53,-.43],[.26,-.43],[0,0]]],
+        reinforcements: [[3, [[.15,.95],[.17,.60],[0,0]]]],
         props: [['freight',-.58,-.86,287,43,53,'STACK 12'],['freight',-.70,-.05,146,71,45,'PRESS'],
           ['freight',-.10,-.68,162,69,58,'SORT'],['freight',.79,-.54,106,149,39,'CARGO'],['freight',.64,.08,225,45,50,'LOAD'],
           ['freight',-.52,.48,230,83,44,'SCRAP'],['freight',.61,.87,177,38,35,'',3],['freight',-.20,.82,109,50,28,'',4]]
@@ -1055,6 +1048,7 @@
         name: '구름다리', subtitle: '양끝 연결교와 북쪽 정비 램프', accent: '#b6bbef', signal: '#e1a4ce',
         floor: '#2a3145', edge: '#1a2234', structure: '#505975', backdrop: '#141728', size: [810, 403, 0.33], surface: 'bridge',
         lanes: [[[-.96,0],[-.48,0],[0,0]],[[.96,0],[.48,0],[0,0]],[[.25,-.94],[.25,-.53],[.03,-.31],[0,0]]],
+        reinforcements: [[3, [[-.10,.95],[-.05,.60],[0,0]]]],
         props: [['mast',-.62,-.53,84,73,138,'SPAN A'],['mast',.64,-.49,76,70,121,'SPAN B'],
           ['relay',-.57,.55,168,75,44,'SERVICE'],['relay',.43,.50,150,62,49,'LIFT'],
           ['mast',-.21,-.71,38,46,97,'',2],['mast',.72,.50,34,39,85,'',4]]
@@ -1063,6 +1057,7 @@
         name: '침수 부두', subtitle: '세 선착장에서 엇갈려 들어오는 적', accent: '#6adad8', signal: '#e9c47f',
         floor: '#263b40', edge: '#173034', structure: '#416264', backdrop: '#102429', size: [786, 500, 0.13], surface: 'dock',
         lanes: [[[-.60,-.93],[-.60,-.30],[-.27,-.11],[0,0]],[[.60,-.93],[.60,-.30],[.30,-.09],[0,0]],[[.11,.94],[.11,.43],[0,0]]],
+        reinforcements: [[3, [[-.95,.45],[-.67,.14],[0,0]]]],
         props: [['freight',-.81,-.58,112,180,52,'DOCK A'],['freight',-.31,-.65,143,121,47,'TIDE'],
           ['freight',.30,-.60,152,141,54,'REEFER'],['mast',.79,-.48,50,46,112,'CRANE'],
           ['freight',-.40,.53,242,58,38,'SALVAGE'],['freight',.54,.54,239,70,44,'FERRY'],
@@ -1072,6 +1067,7 @@
         name: '적열 제철소', subtitle: '냉각 수로를 돌아오는 세 진입로', accent: '#ef9a65', signal: '#f3cf83',
         floor: '#3b2b2a', edge: '#2c2021', structure: '#61413a', backdrop: '#24191b', size: [778, 500, 0.27], surface: 'foundry',
         lanes: [[[-.94,-.15],[-.58,-.15],[-.29,.15],[0,0]],[[.94,.27],[.59,.27],[.32,-.03],[0,0]],[[0,-.94],[0,-.52],[0,0]]],
+        reinforcements: [[3, [[.15,.95],[.25,.60],[0,0]]]],
         props: [['vat',-.42,-.51,124,124,82,'01'],['vat',.42,-.49,145,145,92,'02'],
           ['vat',-.52,.47,131,131,60,'03'],['vat',.60,.62,120,120,66,'04'],
           ['relay',-.14,.68,109,63,33,'PUMP'],['relay',.76,-.45,78,82,41,'',3],['relay',-.79,.28,72,58,31,'',4]]
@@ -1080,6 +1076,7 @@
         name: '격리 온실', subtitle: '격리동 세 구역에서 방사형으로 접근', accent: '#a4dc9a', signal: '#6adbd0',
         floor: '#2c3e38', edge: '#1d2e29', structure: '#47645a', backdrop: '#14241e', size: [770, 524, 0.30], surface: 'lab',
         lanes: [[[-.89,-.45],[-.52,-.27],[0,0]],[[.89,-.45],[.52,-.27],[0,0]],[[0,.94],[0,.48],[0,0]]],
+        reinforcements: [[3, [[0,-.95],[0,-.60],[0,0]]]],
         props: [['vat',-.44,-.63,104,104,69,'A'],['vat',-.19,-.59,96,96,56,'B'],['vat',.18,-.61,98,98,68,'C'],
           ['vat',.43,-.65,108,108,82,'D'],['relay',-.62,.38,184,90,39,'QUARANTINE'],
           ['relay',.61,.34,169,91,48,'AIRLOCK'],['vat',-.31,.67,81,81,55,'E',2],['vat',.35,.63,81,81,51,'F',3]]
@@ -1088,6 +1085,7 @@
         name: '막차 종점', subtitle: '평행 철로와 지상 출구에서 교차 진입', accent: '#ed9fc0', signal: '#e9d285',
         floor: '#392f3d', edge: '#282232', structure: '#594960', backdrop: '#211925', size: [850, 480, 0.13], surface: 'metro',
         lanes: [[[-.96,-.36],[-.41,-.36],[-.12,-.19],[0,0]],[[.96,.39],[.43,.39],[.13,.19],[0,0]],[[.32,-.94],[.32,-.53],[.12,-.23],[0,0]]],
+        reinforcements: [[3, [[-.10,.95],[-.05,.50],[0,0]]]],
         props: [['train',-.55,-.74,355,71,62,'LINE 7'],['train',.51,.73,406,72,60,'LAST TRAIN'],
           ['relay',-.58,.09,246,52,35,'PLATFORM A'],['relay',.62,-.05,243,58,33,'PLATFORM B'],
           ['stall',-.55,.60,171,69,45,'EXIT'],['relay',.65,-.66,137,56,41,'SIGNAL',3]]
@@ -1096,6 +1094,7 @@
         name: '궤도 송신소', subtitle: '외곽 안테나 사이로 사선 교차', accent: '#92c9ee', signal: '#e2c5ff',
         floor: '#273649', edge: '#1b2639', structure: '#455d78', backdrop: '#111c2f', size: [839, 531, 0.34], surface: 'orbital',
         lanes: [[[-.80,-.76],[-.48,-.48],[-.27,-.13],[0,0]],[[.81,.76],[.48,.46],[.25,.13],[0,0]],[[.80,-.74],[.51,-.42],[.24,-.22],[0,0]],[[-.82,.75],[-.51,.50],[-.27,.15],[0,0]]],
+        reinforcements: [[3, [[.10,-.95],[.22,-.70],[0,0]]]],
         props: [['mast',-.04,-.67,80,72,133,'UPLINK'],['mast',.71,-.10,67,65,105,'RX'],
           ['mast',-.70,.06,67,65,113,'TX'],['relay',-.02,.62,152,83,56,'ARRAY'],
           ['relay',-.25,.39,75,51,31,'',3],['relay',.38,-.13,73,47,35,'',4]]
@@ -1104,6 +1103,7 @@
         name: '철막 검문소', subtitle: '엇갈린 검문벽 사이에서 분산 방어', accent: '#ef9291', signal: '#f2c37c',
         floor: '#3c3032', edge: '#2c2128', structure: '#654d52', backdrop: '#251a21', size: [862, 540, 0.19], surface: 'gates',
         lanes: [[[-.93,-.34],[-.53,-.34],[-.25,-.13],[0,0]],[[.93,.30],[.56,.30],[.30,.12],[0,0]],[[.28,-.94],[.28,-.54],[.12,-.26],[0,0]],[[-.27,.94],[-.27,.53],[-.11,.27],[0,0]]],
+        reinforcements: [[3, [[-.95,.75],[-.67,.40],[0,0]]]],
         props: [['relay',-.51,-.68,338,45,64,'LOCK A'],['relay',.56,.69,334,45,57,'LOCK B'],
           ['relay',-.64,.12,293,43,44,'SCAN'],['relay',.66,-.12,264,43,48,'SCAN'],
           ['mast',.64,-.65,73,65,93,'SENTRY'],['mast',-.61,.60,64,73,78,'SENTRY'],
@@ -1113,20 +1113,170 @@
         name: '오메가 중추', subtitle: '네 방향 도관이 코어에서 합류하는 최종전', accent: '#eed18a', signal: '#d793d2',
         floor: '#352d41', edge: '#241d30', structure: '#5d4c68', backdrop: '#1c1528', size: [920, 565, 0.33], surface: 'core',
         lanes: [[[-.81,-.76],[-.52,-.46],[-.25,-.16],[0,0]],[[.81,-.76],[.53,-.46],[.28,-.16],[0,0]],[[.93,.23],[.56,.23],[.29,.12],[0,0]],[[-.06,.95],[-.06,.54],[-.04,.23],[0,0]]],
+        reinforcements: [[3, [[.05,-.95],[.20,-.50],[0,0]]]],
         props: [['mast',0,-.66,104,100,149,'OMEGA'],['vat',0,-.37,126,126,60,'CORE'],
           ['mast',-.69,.05,79,76,112,'01'],['mast',.71,-.14,82,76,123,'02'],
           ['relay',-.49,.54,246,107,62,'DISTRIBUTION'],['relay',.38,.63,243,99,59,'BACKUP'],
           ['vat',-.76,.48,84,84,74,'',2],['vat',.70,.54,90,90,81,'',3],['relay',.23,.39,73,60,39,'',5]]
+      },
+      {
+        name: '모래 화물기지', subtitle: '적재장 사이를 꺾어 들어오는 화물로',
+        floor: '#403b32', edge: '#302a24', structure: '#6e5945', backdrop: '#282019',
+        accent: '#eec485', signal: '#df9a69', size: [914, 540, .19], surface: 'depot',
+        lanes: [[[-.95,-.38],[-.58,-.38],[-.35,-.11],[0,0]], [[.01,-.95],[.01,-.54],[.17,-.29],[0,0]],
+          [[.94,.14],[.62,.14],[.39,-.02],[0,0]], [[-.25,.95],[-.25,.48],[-.10,.23],[0,0]]],
+        reinforcements: [[3, [[.57,.95],[.57,.50],[.29,.36],[0,0]]]],
+        serviceRoads: [[[-.58,-.38],[-.44,-.19],[-.44,.24],[-.25,.48]], [[.62,.14],[.62,.38],[.57,.50]]],
+        props: [['freight',-.67,-.70,202,98,62,'FREIGHT'], ['mast',.42,-.67,70,69,118,'TOWER'],
+          ['freight',.72,-.37,170,103,51,'CARGO'], ['freight',-.65,.43,219,125,59,'DEPOT'],
+          ['relay',.14,.69,173,72,50,'SORT'], ['freight',.80,.71,148,82,43,'LOAD',3]]
+      },
+      {
+        name: '백야 수문', subtitle: '수로를 가로지르는 세 교량과 북동쪽 우회로',
+        floor: '#284348', edge: '#1b343b', structure: '#456974', backdrop: '#122530',
+        accent: '#86d7ec', signal: '#e7bf77', size: [972, 603, .24], surface: 'sluice',
+        lanes: [[[-.95,-.32],[-.73,-.32],[-.49,-.13],[-.28,-.13],[0,0]],
+          [[.95,.27],[.67,.27],[.45,.10],[.27,.10],[0,0]], [[-.29,-.95],[-.29,-.57],[-.18,-.33],[0,0]],
+          [[.21,.95],[.21,.58],[.09,.34],[0,0]]],
+        reinforcements: [[3, [[.61,-.95],[.61,-.57],[.43,-.38],[.18,-.28],[0,0]]]],
+        serviceRoads: [[[-.29,-.57],[-.29,-.25],[-.49,-.13]], [[.21,.58],[.42,.40],[.45,.10]]],
+        props: [['vat',-.57,-.69,131,131,90,'PUMP A'], ['relay',.15,-.65,176,84,50,'SLUICE'],
+          ['mast',.82,-.58,68,72,122,'LOCK'], ['relay',-.68,.43,194,94,53,'PUMP B'],
+          ['vat',.54,.64,116,116,67,'INTAKE'], ['freight',-.20,.70,160,90,48,'SERVICE',3]]
+      },
+      {
+        name: '흑철 태양광 단지', subtitle: '패널 사이 좁은 통로와 외곽 사선 배치',
+        floor: '#343946', edge: '#242b37', structure: '#515e71', backdrop: '#181d2b',
+        accent: '#aebcf1', signal: '#efca87', size: [1080, 600, .19], surface: 'solar',
+        lanes: [[[-.60,-.95],[-.60,-.50],[-.31,-.30],[-.13,-.13],[0,0]],
+          [[.65,-.95],[.65,-.58],[.37,-.38],[.21,-.12],[0,0]],
+          [[.95,.26],[.64,.26],[.40,.12],[0,0]], [[-.29,.95],[-.29,.55],[-.13,.33],[0,0]]],
+        reinforcements: [[3, [[-.95,.22],[-.63,.22],[-.39,.37],[-.26,.18],[0,0]]],
+          [5, [[.49,.95],[.49,.62],[.33,.39],[.17,.20],[0,0]]]],
+        serviceRoads: [[[-.60,-.50],[-.48,-.47],[.00,-.47],[.37,-.38]], [[-.29,.55],[-.12,.45],[.23,.46],[.49,.62]]],
+        props: [['relay',-.80,-.41,174,96,38,'ARRAY A'], ['relay',-.25,-.66,184,94,37,'ARRAY B'],
+          ['relay',.31,-.70,188,94,39,'ARRAY C'], ['mast',.80,-.43,69,61,127,'INVERTER'],
+          ['relay',-.65,.62,184,99,40,'ARRAY D'], ['relay',.78,.66,188,93,40,'ARRAY E'],
+          ['vat',.11,.69,101,101,59,'CELL',4]]
+      },
+      {
+        name: '오메가 심층 격납고', subtitle: '격납고 칸막이를 돌아 코어로 몰리는 최종전',
+        floor: '#403341', edge: '#2b232f', structure: '#674d61', backdrop: '#211927',
+        accent: '#ec9cbf', signal: '#f1c581', size: [1120, 670, .24], surface: 'hangar',
+        lanes: [[[-.95,-.47],[-.66,-.47],[-.45,-.25],[-.25,-.25],[0,0]],
+          [[.95,.45],[.66,.45],[.46,.24],[.24,.24],[0,0]],
+          [[.27,-.95],[.27,-.58],[.12,-.35],[0,0]], [[-.31,.95],[-.31,.60],[-.17,.38],[0,0]]],
+        reinforcements: [[3, [[.95,-.33],[.63,-.33],[.45,-.19],[.29,-.19],[0,0]]],
+          [5, [[-.95,.34],[-.64,.34],[-.45,.19],[-.28,.19],[0,0]]]],
+        serviceRoads: [[[-.66,-.47],[-.49,-.31],[-.49,.29],[-.31,.60]], [[.27,-.58],[.52,-.58],[.52,.29],[.66,.45]]],
+        props: [['mast',-.20,-.67,83,78,159,'OMEGA'], ['freight',.62,-.71,261,110,63,'BAY A'],
+          ['freight',-.63,.71,251,123,66,'BAY B'], ['mast',.24,.69,77,75,135,'SECURITY'],
+          ['relay',-.75,-.05,147,85,67,'BLAST 01'], ['relay',.74,.04,150,85,68,'BLAST 02'],
+          ['vat',.63,.80,110,110,72,'COOLANT',4], ['vat',-.61,-.78,100,100,69,'COOLANT',4]]
+      },
+      {
+        name: '회색 방파제', subtitle: '남쪽 분기와 북쪽 수문을 나눠 방어',
+        floor: '#34434b', edge: '#25353d', structure: '#526876', backdrop: '#1a272d',
+        accent: '#9bd8e6', signal: '#dbad78', size: [980, 570, .22], surface: 'sluice',
+        lanes: [[[-.95,-.55],[-.66,-.55],[-.44,-.27],[-.17,-.20],[0,0]],
+          [[.09,-.95],[.09,-.53],[.17,-.30],[0,0]],
+          [[.95,.29],[.64,.29],[.44,.12],[0,0]],
+          [[.48,.95],[.48,.59],[.25,.36],[0,0]],
+          [[-.51,.95],[-.51,.56],[-.24,.26],[0,0]]],
+        reinforcements: [[3, [[.61,-.95],[.61,-.57],[.42,-.34],[.28,-.14],[0,0]]]],
+        serviceRoads: [[[-.51,.56],[-.49,.22],[-.44,-.27]], [[.64,.29],[.65,.48],[.48,.59]]],
+        props: [['mast',-.47,-.75,73,68,130,'JETTY'], ['vat',.35,-.65,108,108,73,'PUMP'],
+          ['freight',.77,-.40,172,85,47,'PIER'], ['freight',-.70,.44,186,104,51,'DOCK'],
+          ['relay',-.02,.66,165,84,48,'GATE'], ['vat',.78,.67,113,113,59,'SUMP',4]]
+      },
+      {
+        name: '고가 철도 분기점', subtitle: '평행 선로와 서쪽 환승로가 교차',
+        floor: '#373240', edge: '#2b2636', structure: '#60556e', backdrop: '#211b2b',
+        accent: '#cab7eb', signal: '#ebba88', size: [1010, 600, .18], surface: 'metro',
+        lanes: [[[-.95,-.35],[-.63,-.35],[-.39,-.14],[0,0]],
+          [[.95,.33],[.65,.33],[.39,.15],[0,0]],
+          [[-.20,-.95],[-.20,-.62],[-.10,-.39],[0,0]],
+          [[.14,.95],[.14,.61],[.06,.39],[0,0]],
+          [[.95,-.62],[.66,-.62],[.44,-.39],[.23,-.28],[0,0]]],
+        reinforcements: [[3, [[-.95,.63],[-.67,.63],[-.45,.44],[-.25,.27],[0,0]]],
+          [5, [[.61,.95],[.61,.58],[.65,.33],[.39,.15],[0,0]]]],
+        props: [['train',-.60,-.73,251,78,62,'LINE 16'], ['train',.37,.74,191,76,60,'DEPOT'],
+          ['relay',-.72,.15,206,70,41,'WEST'], ['mast',.68,-.18,71,65,126,'SIGNAL'],
+          ['freight',.19,-.73,183,77,52,'MAINT'], ['relay',-.34,.71,173,76,38,'EAST',4]]
+      },
+      {
+        name: '적사 채굴 분지', subtitle: '채굴 장비를 끼고 도는 지그재그 진입로',
+        floor: '#4b3a30', edge: '#392b25', structure: '#775744', backdrop: '#291e18',
+        accent: '#e9a471', signal: '#e8c38b', size: [1050, 620, .20], surface: 'foundry',
+        lanes: [[[-.95,-.45],[-.68,-.45],[-.44,-.21],[-.20,-.21],[0,0]],
+          [[.95,.42],[.66,.42],[.45,.21],[.22,.23],[0,0]],
+          [[-.19,-.95],[-.19,-.61],[-.11,-.37],[0,0]],
+          [[.32,.95],[.32,.58],[.18,.35],[0,0]],
+          [[.62,-.95],[.62,-.66],[.40,-.43],[.24,-.21],[0,0]],
+          [[-.60,.95],[-.60,.62],[-.40,.43],[-.24,.23],[0,0]]],
+        reinforcements: [[3, [[.95,-.23],[.70,-.23],[.46,-.08],[.21,-.01],[0,0]]]],
+        props: [['vat',-.52,-.69,130,130,83,'DRILL A'], ['vat',.23,-.73,133,133,80,'DRILL B'],
+          ['freight',-.73,.10,179,123,61,'ORE'], ['relay',-.24,.68,160,78,44,'SORTER'],
+          ['mast',.70,.73,77,73,126,'HOIST'], ['vat',.80,-.53,119,119,69,'CRUSH',4]]
+      },
+      {
+        name: '빙하 냉각단지', subtitle: '동서 주도로에 북쪽과 남쪽 보급로가 합류',
+        floor: '#354754', edge: '#243643', structure: '#546c81', backdrop: '#192530',
+        accent: '#a5dafa', signal: '#b9ecd9', size: [1070, 650, .24], surface: 'lab',
+        lanes: [[[-.95,-.26],[-.66,-.26],[-.42,-.14],[-.22,-.13],[0,0]],
+          [[.95,.27],[.66,.27],[.42,.15],[.22,.10],[0,0]],
+          [[-.18,-.95],[-.18,-.62],[-.10,-.37],[0,0]],
+          [[.19,.95],[.19,.62],[.09,.37],[0,0]],
+          [[.62,-.95],[.62,-.59],[.36,-.38],[.22,-.24],[0,0]],
+          [[-.59,.95],[-.59,.61],[-.40,.39],[-.24,.26],[0,0]]],
+        reinforcements: [[3, [[-.95,-.61],[-.70,-.61],[-.49,-.43],[-.39,-.27],[-.22,-.13],[0,0]]],
+          [5, [[.95,.64],[.73,.64],[.49,.46],[.38,.29],[.22,.10],[0,0]]]],
+        props: [['vat',-.44,-.74,116,116,88,'COOL A'], ['vat',.25,-.68,131,131,80,'COOL B'],
+          ['relay',-.70,.22,194,111,52,'FILTER'], ['relay',.68,-.18,210,96,46,'INTAKE'],
+          ['vat',-.19,.66,116,116,76,'COOL C'], ['vat',.44,.74,105,105,66,'COOL D',3]]
+      },
+      {
+        name: '외곽 발사장', subtitle: '발사대 사이로 사방에서 밀고 들어오는 적',
+        floor: '#333b48', edge: '#222b39', structure: '#51627a', backdrop: '#161e2c',
+        accent: '#aabfe9', signal: '#eeac85', size: [1100, 680, .23], surface: 'orbital',
+        lanes: [[[-.95,-.47],[-.67,-.47],[-.43,-.31],[-.22,-.20],[0,0]],
+          [[.95,.46],[.67,.46],[.43,.29],[.21,.18],[0,0]],
+          [[-.14,-.95],[-.14,-.57],[-.09,-.37],[0,0]],
+          [[.16,.95],[.16,.54],[.09,.34],[0,0]],
+          [[.65,-.95],[.65,-.59],[.41,-.35],[.21,-.20],[0,0]],
+          [[-.65,.95],[-.65,.59],[-.42,.35],[-.21,.20],[0,0]],
+          [[.95,-.11],[.66,-.11],[.40,-.05],[.22,-.04],[0,0]]],
+        reinforcements: [[3, [[-.95,.10],[-.64,.10],[-.41,.02],[-.22,.03],[0,0]]]],
+        props: [['mast',-.49,-.73,88,87,156,'PAD 1'], ['mast',.47,.72,90,82,151,'PAD 2'],
+          ['relay',.21,-.69,143,84,51,'CONTROL'], ['relay',-.24,.65,157,90,56,'RADAR'],
+          ['freight',.76,-.43,153,79,47,'FUEL'], ['freight',-.76,.37,147,78,44,'SUPPLY',5]]
+      },
+      {
+        name: '오메가 최종 관문', subtitle: '격납구가 차례로 열리는 최종 방어선',
+        floor: '#483745', edge: '#312534', structure: '#6d526c', backdrop: '#211727',
+        accent: '#f0a7c8', signal: '#f0cb7e', size: [1160, 720, .24], surface: 'hangar',
+        lanes: [[[-.95,-.52],[-.70,-.52],[-.45,-.31],[-.26,-.30],[0,0]],
+          [[.95,.52],[.70,.52],[.45,.31],[.26,.30],[0,0]],
+          [[-.10,-.95],[-.10,-.63],[-.12,-.39],[0,0]],
+          [[.10,.95],[.10,.63],[.11,.39],[0,0]],
+          [[.63,-.95],[.63,-.62],[.42,-.43],[.22,-.24],[0,0]],
+          [[-.63,.95],[-.63,.62],[-.42,.43],[-.22,.24],[0,0]],
+          [[.95,-.15],[.67,-.15],[.46,-.15],[.24,-.09],[0,0]]],
+        reinforcements: [[3, [[-.95,.13],[-.67,.13],[-.46,.14],[-.24,.09],[0,0]]],
+          [5, [[.95,-.64],[.79,-.64],[.63,-.62],[.42,-.43],[.22,-.24],[0,0]]]],
+        props: [['mast',-.47,-.78,87,80,166,'AEGIS'], ['mast',.47,.77,85,80,154,'NEXUS'],
+          ['relay',.26,-.70,167,83,60,'HANGAR 1'], ['relay',-.25,.69,166,84,58,'HANGAR 2'],
+          ['freight',-.75,-.19,144,72,55,'LOCK'], ['freight',.75,.19,146,73,54,'BAY'],
+          ['vat',.75,-.43,109,109,66,'CORE',4], ['vat',-.77,.39,109,109,69,'CORE',4]]
       }
     ];
 
-    DISTRICTS.forEach((district, index) => {
-      Object.assign(MAPS[index], {
-        district, name: `월드 ${index + 1}: ${district.name}`, subtitle: district.subtitle,
-        accent: district.accent, bg: district.backdrop, rimEdge: district.accent,
-        dustColors: [district.accent, district.signal]
-      });
-    });
+    const MAPS = DISTRICTS.map((district, index) => ({
+      id: `w${index + 1}`, shortName: `W${index + 1}`,
+      district, name: `월드 ${index + 1}: ${district.name}`, subtitle: district.subtitle,
+      accent: district.accent, bg: district.backdrop, rimEdge: district.accent,
+      dustColors: [district.accent, district.signal]
+    }));
 
     function getArenaBounds() {
       const { size } = getActiveMap().district;
@@ -1154,7 +1304,9 @@
       const round = gameMode === 'endless' ? ((state.endlessWave || 1) - 1) % ROUNDS_PER_MAP + 1 : state.round || 1;
       const key = `${map.id}|${round}|${rx}|${ry}`;
       if (_layoutCacheKey === key && _layoutCacheVal) return _layoutCacheVal;
-      const lanes = district.lanes.map(lane => lane.map(([x, y]) => ({ x: x * rx, y: y * ry })));
+      const openRoutes = district.reinforcements.filter(([firstRound]) => round >= firstRound);
+      const lanes = [...district.lanes, ...openRoutes.map(([, lane]) => lane)]
+        .map(lane => lane.map(([x, y]) => ({ x: x * rx, y: y * ry })));
       const obstacles = district.props.filter(prop => round >= (prop[7] || 1)).map(([style, nx, ny, w, d, h1, sign], index) => ({
         kind: style === 'vat' ? 'cylinder' : 'box',
         style, x: nx * rx, y: ny * ry, w, d, r: w / 2, h1, sign,
@@ -1162,13 +1314,23 @@
         neon: index % 3 === 2 ? district.signal : district.accent
       }));
       _layoutCacheKey = key;
-      _layoutCacheVal = { rx, ry, ch, lanes, obstacles };
+      const serviceRoads = (district.serviceRoads || []).map(road =>
+        road.map(([x, y]) => ({ x: x * rx, y: y * ry })));
+      _layoutCacheVal = { rx, ry, ch, lanes, obstacles, serviceRoads };
       return _layoutCacheVal;
     }
 
+    let spawnLayout = null;
+    let pendingRoutes = [];
+
     function getEntryRoute() {
       const { lanes } = getActiveLayout();
-      const lane = lanes[Math.floor(Math.random() * lanes.length)];
+      if (spawnLayout !== lanes || pendingRoutes.length === 0) {
+        spawnLayout = lanes;
+        pendingRoutes = lanes.slice();
+      }
+      const index = Math.floor(Math.random() * pendingRoutes.length);
+      const [lane] = pendingRoutes.splice(index, 1);
       const offset = (Math.random() - 0.5) * 18;
       const entry = lane[0];
       const next = lane[1];
@@ -1207,7 +1369,10 @@
         const w1Counts = [14, 22, 32, 46, 62];
         return w1Counts[r - 1] + bossAdd;
       }
-      const worldBase = 36 * Math.pow(1.36, m - 1);
+      const baseline = Math.min(m, ORIGINAL_WORLD_COUNT - 1);
+      const expansionWorlds = Math.min(m - baseline, FIRST_EXPANSION_WORLD_COUNT - ORIGINAL_WORLD_COUNT);
+      const laterWorlds = m - baseline - expansionWorlds;
+      const worldBase = 36 * Math.pow(1.36, baseline - 1) * Math.pow(1.09, expansionWorlds) * Math.pow(1.047, laterWorlds);
       const roundMul = [0.78, 1.12, 1.56, 2.10, 2.75][r - 1];
       return Math.round(worldBase * roundMul) + bossAdd;
     }
@@ -1338,6 +1503,7 @@
         round: 1,
         loopCount: 0,
         allWorldsCleared: false,
+        clearedWorldCount: 0,
         bestEndlessWave: 0,
         endlessWave: 1,
         unlockedMaps: [0],
@@ -1411,6 +1577,13 @@
       s.endlessWave = Math.max(1, Number(s.endlessWave) || 1);
       s.bestEndlessWave = Math.max(0, Number(s.bestEndlessWave) || 0);
       s.allWorldsCleared = Boolean(s.allWorldsCleared || s.loopCount > 0);
+      const legacyClear = raw && raw.clearedWorldCount == null && s.allWorldsCleared;
+      s.clearedWorldCount = legacyClear ? ORIGINAL_WORLD_COUNT
+        : Math.max(0, Math.min(MAPS.length, Number(s.clearedWorldCount) || 0));
+      const nextWorld = s.clearedWorldCount;
+      if (s.allWorldsCleared && nextWorld > 0 && nextWorld < MAPS.length && !s.unlockedMaps.includes(nextWorld)) {
+        s.unlockedMaps = [...s.unlockedMaps, nextWorld];
+      }
       s.goldFrac = Number(s.goldFrac) || 0;
       s.scrapFrac = Number(s.scrapFrac) || 0;
       s.xpFrac = Number(s.xpFrac) || 0;
@@ -1574,7 +1747,7 @@
 
     function getGlobalWaveFor(s = state) {
       if (gameMode === 'endless' && s === state) {
-        return Math.max(51, 50 + (s.endlessWave || 1));
+        return ENDLESS_WAVE_OFFSET + Math.max(1, s.endlessWave || 1);
       }
       return (s.loopCount || 0) * (MAPS.length * ROUNDS_PER_MAP) + s.mapIndex * ROUNDS_PER_MAP + s.round;
     }
@@ -1879,7 +2052,7 @@
       if (endlessUnlocked) {
         let endlessProgressText = settings.unlockAll && !storyState.allWorldsCleared
           ? '전부 오픈 ON · 무한 모드 이용 가능'
-          : '월드 10 정복 완료 · 지금 바로 무한 도전!';
+          : '무한 모드 해금 완료 · 지금 바로 도전!';
         try {
           const eRaw = localStorage.getItem(ENDLESS_SAVE_KEY);
           if (eRaw) {
@@ -1892,7 +2065,7 @@
         setTxt('menuEndlessSub', endlessProgressText);
       } else {
         const maxMap = Math.max(...(storyState.unlockedMaps || [0])) + 1;
-        setTxt('menuEndlessSub', `🔒 월드 10 클리어 시 해금 (진행 W${maxMap}/${MAPS.length})`);
+        setTxt('menuEndlessSub', `🔒 월드 ${MAPS.length} 클리어 시 해금 (진행 W${maxMap}/${MAPS.length})`);
       }
     }
 
@@ -1975,9 +2148,11 @@
     function startNewStoryGame(keepEndlessUnlock = false) {
       hideModal('newGameConfirmModal');
       const prevCleared = keepEndlessUnlock ? storyState.allWorldsCleared : false;
+      const prevClearedCount = keepEndlessUnlock ? storyState.clearedWorldCount : 0;
       const prevBest = keepEndlessUnlock ? storyState.bestEndlessWave : 0;
       storyState = createDefaultState();
       storyState.allWorldsCleared = prevCleared;
+      storyState.clearedWorldCount = prevClearedCount;
       storyState.bestEndlessWave = prevBest;
       gameMode = 'story';
       state = storyState;
@@ -1996,7 +2171,7 @@
 
     function startEndlessMode() {
       if (!isEndlessUnlocked()) {
-        showToast('🔒 월드 10(R5)을 클리어하면 무한 모드가 열립니다.');
+        showToast(`🔒 월드 ${MAPS.length}(R${ROUNDS_PER_MAP})을 클리어하면 무한 모드가 열립니다.`);
         return;
       }
       gameMode = 'endless';
@@ -2194,7 +2369,7 @@
         if (e.isBossType) {
           addShake(e.kind === 'final_boss' ? 14 : 9, 0.35);
           Sound.playExplode();
-          const label = e.kind === 'final_boss' ? '👑 최종 보스 오메가 오버로드 격파!' : (e.kind === 'boss' ? '💥 보스 처치!' : '⚡ 중간 보스 처치!');
+          const label = e.kind === 'final_boss' ? '👑 오메가 오버로드 격파!' : (e.kind === 'boss' ? '💥 보스 처치!' : '⚡ 중간 보스 처치!');
           showToast(`${label} +${fmtNum(e.gold)}G +${fmtNum(e.scrap)}S`);
         }
       }
@@ -2225,6 +2400,7 @@
       activeBossRef = null;
       waveKills = 0;
       waveSpawnedCount = 0;
+      pendingRoutes.length = 0;
       const isEndless = gameMode === 'endless';
       const isBossRound = isEndless ? ((state.endlessWave % 5) === 0) : (state.round === ROUNDS_PER_MAP);
       waveTotalEnemies = getWaveEnemyCount(state.mapIndex, state.round, isEndless, state.endlessWave);
@@ -2245,7 +2421,7 @@
         showToast(`♾️ ∞ W${state.endlessWave} · 총 ${fmtNum(waveTotalEnemies)}기${isBossRound ? ' [보스전]' : ''}`);
       } else {
         const isFinal = state.mapIndex === MAPS.length - 1 && isBossRound;
-        showToast(`🌙 ${map.shortName} R${state.round}/${ROUNDS_PER_MAP} · 총 ${fmtNum(waveTotalEnemies)}기${isFinal ? ' [최종 결전]' : (isBossRound ? ' [보스전]' : '')}`);
+        showToast(`🌙 ${map.shortName} R${state.round}/${ROUNDS_PER_MAP} · 진입로 ${getActiveLayout().lanes.length}개 · 총 ${fmtNum(waveTotalEnemies)}기${isFinal ? ' [최종 결전]' : (isBossRound ? ' [보스전]' : '')}`);
       }
       updateUI();
       if (activePanelTab) renderPanel();
@@ -2330,8 +2506,9 @@
       } else {
         state.loopCount = (state.loopCount || 0) + 1;
         state.allWorldsCleared = true;
+        state.clearedWorldCount = MAPS.length;
         switchMap(0, true);
-        showToast(`🔥 전 10개 월드 정복! 루프 ${state.loopCount + 1}회차 시작!`);
+        showToast(`🔥 전 ${MAPS.length}개 월드 정복! 루프 ${state.loopCount + 1}회차 시작!`);
       }
       restorePanelAfterBattle();
     }
@@ -2393,7 +2570,11 @@
       const roundTotalXp = (105 + w * 26) * (1 + m * 0.16);
       const countDenom = Math.max(1, waveTotalEnemies);
 
-      const hpScale = Math.pow(1.088, w - 1) * (1 + m * 0.14) * (isEndless ? (1 + state.endlessWave * 0.05) : 1);
+      const extendedRounds = isEndless ? 0 : Math.max(0, w - ENDLESS_WAVE_OFFSET);
+      const firstExpansionRounds = Math.min(extendedRounds, (FIRST_EXPANSION_WORLD_COUNT - ORIGINAL_WORLD_COUNT) * ROUNDS_PER_MAP);
+      const laterRounds = extendedRounds - firstExpansionRounds;
+      const hpScale = Math.pow(1.088, w - 1 - extendedRounds) * Math.pow(1.055, firstExpansionRounds) * Math.pow(1.034, laterRounds)
+        * (1 + m * 0.14) * (isEndless ? (1 + state.endlessWave * 0.05) : 1);
       let hp = 46 * hpScale;
       let speed = 60 + Math.min(68, w * 1.45);
       let dmg = 7 + w * 1.85;
@@ -2421,8 +2602,8 @@
         isBossType = true;
         label = isEndless ? `⚡ 무한 중보스 (W${state.endlessWave})` : `⚡ 중보스 (${getActiveMap().shortName})`;
       } else if (kind === 'boss') {
-        const bossHpMultTable = [22, 28, 36, 45, 55, 70, 90, 120, 165, 220];
-        hp *= bossHpMultTable[Math.min(9, m)];
+        const bossHpMultTable = [22, 28, 36, 45, 55, 70, 90, 120, 165, 220, 240, 265, 295, 335, 280, 290, 305, 315, 335, 350];
+        hp *= bossHpMultTable[m];
         speed *= 0.56; dmg *= 3.1; r = 34;
         gold *= 18; scrap *= 14; xp *= 8; color = '#ff2e7a';
         isBossType = true;
@@ -2432,7 +2613,8 @@
         speed *= 0.50; dmg *= 4.2; r = 44;
         gold *= 45; scrap *= 35; xp *= 18; color = '#ff176b';
         isBossType = true;
-        label = isEndless ? `👑 오메가 오버로드 (∞ W${state.endlessWave})` : '👑 최종 보스: 오메가 오버로드';
+        label = isEndless ? `👑 오메가 오버로드 (∞ W${state.endlessWave})`
+          : (m === MAPS.length - 1 ? '👑 최종 보스: 오메가 오버로드' : `👑 ${getActiveMap().district.name}: 오메가 오버로드`);
       }
 
       const ent = {
@@ -2554,6 +2736,7 @@
           }
           if (state.mapIndex >= MAPS.length - 1) {
             state.allWorldsCleared = true;
+            state.clearedWorldCount = MAPS.length;
           }
           isMapClearPending = true;
         } else {
@@ -2603,7 +2786,7 @@
         setTxt('mapClearTitle', `${curMap.name} 클리어!`);
         setTxt('mapClearDesc', nextMap
           ? `5라운드 보스 격파! 이제 [${nextMap.name}] 월드가 열렸습니다. (R5 예상 ${fmtNum(getWaveEnemyCount(state.mapIndex + 1, 5))}기)`
-          : `전 10개 월드 50라운드와 오메가 오버로드를 정복했습니다! 이제 메인 메뉴의 ♾️ 무한 모드가 해금되었습니다!`);
+          : `전 ${MAPS.length}개 월드 ${MAPS.length * ROUNDS_PER_MAP}라운드와 오메가 오버로드를 정복했습니다! 이제 메인 메뉴의 ♾️ 무한 모드가 해금되었습니다!`);
         setTxt('nextMapBtn', nextMap ? `▶ ${nextMap.name} 이동` : `🔥 루프 ${state.loopCount + 2}회차 시작`);
         const endClearBtn = document.getElementById('goEndlessFromClearBtn');
         if (endClearBtn) endClearBtn.classList.toggle('hidden', !isLastMap);
@@ -3269,9 +3452,10 @@
               for (let b = 0; b < batch; b++) {
                 const isEndless = gameMode === 'endless';
                 const isBossWave = isEndless ? ((state.endlessWave % 5) === 0) : (state.round === ROUNDS_PER_MAP);
-                const isFinalWave = isEndless ? ((state.endlessWave % 10) === 0) : ((state.mapIndex === MAPS.length - 1) && (state.round === ROUNDS_PER_MAP));
+                const hasOverlord = isEndless ? state.endlessWave % 10 === 0
+                  : [ORIGINAL_WORLD_COUNT, FIRST_EXPANSION_WORLD_COUNT, MAPS.length].includes(state.mapIndex + 1);
                 if (isBossWave && waveSpawnRemaining === 1) {
-                  spawnEnemy(isFinalWave ? 'final_boss' : 'boss');
+                  spawnEnemy(hasOverlord ? 'final_boss' : 'boss');
                 } else if ((isEndless || (state.mapIndex >= 1 && state.round >= 4)) && waveSpawnedCount > 0 && waveSpawnedCount % 120 === 0) {
                   spawnEnemy('mini_boss');
                 } else {
@@ -3431,54 +3615,9 @@
 
 
 
-    function drawBox3D(cx, cy, w, d, h, zBase, topColor, frontColor, sideColor, neonEdge = null) {
-      const x0 = cx - w * 0.5;
-      const x1 = cx + w * 0.5;
-      const y0 = cy - d * 0.5;
-      const y1 = cy + d * 0.5;
-      const z1 = zBase + h;
-
-      const bFL = worldToScreen(getPerspX(x0, y1, zBase), y1, zBase);
-      const bFR = worldToScreen(getPerspX(x1, y1, zBase), y1, zBase);
-      const bBL = worldToScreen(getPerspX(x0, y0, zBase), y0, zBase);
-      const bBR = worldToScreen(getPerspX(x1, y0, zBase), y0, zBase);
-
-      const tFL = worldToScreen(getPerspX(x0, y1, z1), y1, z1);
-      const tFR = worldToScreen(getPerspX(x1, y1, z1), y1, z1);
-      const tBL = worldToScreen(getPerspX(x0, y0, z1), y0, z1);
-      const tBR = worldToScreen(getPerspX(x1, y0, z1), y0, z1);
-
-      ctx.fillStyle = sideColor;
-      ctx.beginPath();
-      if (cam.x < cx) {
-        ctx.moveTo(bBL.x, bBL.y); ctx.lineTo(bFL.x, bFL.y); ctx.lineTo(tFL.x, tFL.y); ctx.lineTo(tBL.x, tBL.y);
-      } else {
-        ctx.moveTo(bFR.x, bFR.y); ctx.lineTo(bBR.x, bBR.y); ctx.lineTo(tBR.x, tBR.y); ctx.lineTo(tFR.x, tFR.y);
-      }
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = frontColor;
-      ctx.beginPath();
-      ctx.moveTo(bFL.x, bFL.y); ctx.lineTo(bFR.x, bFR.y); ctx.lineTo(tFR.x, tFR.y); ctx.lineTo(tFL.x, tFL.y);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = topColor;
-      ctx.beginPath();
-      ctx.moveTo(tBL.x, tBL.y); ctx.lineTo(tBR.x, tBR.y); ctx.lineTo(tFR.x, tFR.y); ctx.lineTo(tFL.x, tFL.y);
-      ctx.closePath(); ctx.fill();
-
-      if (neonEdge) {
-        ctx.strokeStyle = neonEdge;
-        ctx.lineWidth = Math.max(1, 1.8 * cam.zoom);
-        ctx.beginPath();
-        ctx.moveTo(tFL.x, tFL.y); ctx.lineTo(tFR.x, tFR.y);
-        ctx.stroke();
-      }
-    }
-
     function drawArenaPlatform() {
       const { district } = getActiveMap();
-      const { rx, ry, ch, lanes } = getActiveLayout();
+      const { rx, ry, ch, lanes, serviceRoads } = getActiveLayout();
       ctx.fillStyle = district.backdrop;
       ctx.fillRect(0, 0, viewW, viewH);
       ctx.save();
@@ -3528,21 +3667,46 @@
 
       ctx.lineJoin = 'round';
       ctx.lineCap = 'butt';
-      lanes.forEach((lane, index) => {
-        const road = new Path2D();
-        lane.forEach(({ x, y }, step) => step ? road.lineTo(x, y) : road.moveTo(x, y));
-        ctx.strokeStyle = '#101820';
-        ctx.lineWidth = 112;
-        ctx.stroke(road);
-        ctx.strokeStyle = phase === 'night' ? '#202831' : '#26313a';
-        ctx.lineWidth = 102;
-        ctx.stroke(road);
-        ctx.strokeStyle = district.accent + '8c';
-        ctx.lineWidth = material === 'core' ? 4 : 2;
-        ctx.setLineDash(material === 'metro' ? [4, 12] : [17, 15]);
-        ctx.stroke(road);
+      if (serviceRoads.length) {
+        const service = new Path2D();
+        serviceRoads.forEach(road => road.forEach(({ x, y }, step) => {
+          if (step === 0) service.moveTo(x, y);
+          else service.lineTo(x, y);
+        }));
+        ctx.strokeStyle = district.structure;
+        ctx.lineWidth = 45;
+        ctx.stroke(service);
+        ctx.strokeStyle = district.floor;
+        ctx.lineWidth = 40;
+        ctx.stroke(service);
+        ctx.strokeStyle = district.signal + '88';
+        ctx.setLineDash([6, 14]);
+        ctx.lineWidth = 2;
+        ctx.stroke(service);
         ctx.setLineDash([]);
+      }
 
+      const roads = new Path2D();
+      lanes.forEach(lane => lane.forEach(({ x, y }, step) => {
+        if (step === 0) roads.moveTo(x, y);
+        else roads.lineTo(x, y);
+      }));
+      ctx.strokeStyle = '#101820';
+      ctx.lineWidth = 116;
+      ctx.stroke(roads);
+      ctx.strokeStyle = district.structure;
+      ctx.lineWidth = 108;
+      ctx.stroke(roads);
+      ctx.strokeStyle = phase === 'night' ? '#202831' : '#26313a';
+      ctx.lineWidth = 101;
+      ctx.stroke(roads);
+      ctx.strokeStyle = district.accent + '8c';
+      ctx.lineWidth = material === 'core' || material === 'hangar' ? 4 : 2;
+      ctx.setLineDash(material === 'metro' ? [4, 12] : [17, 15]);
+      ctx.stroke(roads);
+      ctx.setLineDash([]);
+
+      lanes.forEach((lane, index) => {
         const { x, y } = lane[0];
         const next = lane[1];
         ctx.save();
@@ -3550,7 +3714,8 @@
         ctx.rotate(Math.atan2(next.y - y, next.x - x));
         ctx.fillStyle = '#171e26';
         ctx.fillRect(-12, -50, 53, 100);
-        ctx.strokeStyle = district.signal;
+        const reinforcement = index >= district.lanes.length;
+        ctx.strokeStyle = reinforcement ? district.accent : district.signal;
         ctx.lineWidth = 4;
         for (let offset = -42; offset <= 42; offset += 14) {
           ctx.beginPath();
@@ -3580,6 +3745,26 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      ctx.strokeStyle = '#18242c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const angle = (i + .5) * Math.PI / 4;
+        const x = Math.cos(angle) * 107;
+        const y = Math.sin(angle) * 107;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        ctx.save();
+        ctx.rotate(i * Math.PI / 4);
+        inset('#18242c', 96, -11, 11, 22);
+        inset(district.signal + 'c0', 100, -7, 3, 14);
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -3660,6 +3845,67 @@
           ctx.strokeRect(-rx * .77, -ry * .83, rx * 1.54, ry * 1.66);
           ctx.strokeRect(-rx * .73, -ry * .77, rx * 1.46, ry * 1.54);
           break;
+        case 'depot':
+          for (const [x, y, w, d] of [[-.66,-.7,.31,.28],[.71,-.41,.29,.30],[-.63,.45,.33,.36],[.13,.70,.23,.28]]) {
+            const left = (x - w * .5) * rx;
+            const top = (y - d * .5) * ry;
+            ctx.fillRect(left, top, rx * w, ry * d);
+            ctx.strokeRect(left, top, rx * w, ry * d);
+            for (let line = 20; line < rx * w; line += 46) {
+              ctx.beginPath();
+              ctx.moveTo(left + line, top);
+              ctx.lineTo(left + line, top + 14);
+              ctx.stroke();
+            }
+          }
+          break;
+        case 'sluice':
+          for (const x of [-.47, .47]) {
+            const left = x * rx - 42;
+            ctx.fillStyle = '#132d3a';
+            ctx.fillRect(left, -ry, 84, ry * 2);
+            ctx.strokeRect(left, -ry, 84, ry * 2);
+            ctx.beginPath();
+            for (let y = -ry + 20; y < ry; y += 35) {
+              ctx.moveTo(left + 13, y);
+              ctx.lineTo(left + 30, y - 4);
+              ctx.moveTo(left + 48, y + 12);
+              ctx.lineTo(left + 68, y + 8);
+            }
+            ctx.strokeStyle = '#4b859782';
+            ctx.stroke();
+          }
+          break;
+        case 'solar':
+          for (const [x, y] of [[-.79,-.47],[-.25,-.69],[.30,-.70],[-.64,.64],[.78,.66]]) {
+            const left = x * rx - 105;
+            const top = y * ry - 58;
+            ctx.fillStyle = '#1c263d';
+            ctx.fillRect(left, top, 210, 116);
+            for (let u = 8; u < 207; u += 35) {
+              for (let v = 8; v < 110; v += 36) {
+                ctx.fillStyle = '#384b6c';
+                ctx.fillRect(left + u, top + v, 26, 26);
+              }
+            }
+            ctx.strokeRect(left, top, 210, 116);
+          }
+          break;
+        case 'hangar':
+          for (const [x, y] of [[-.62,-.73],[.62,-.70],[-.63,.72],[.63,.75]]) {
+            const left = x * rx - 157;
+            const top = y * ry - 75;
+            ctx.fillRect(left, top, 314, 150);
+            ctx.strokeRect(left, top, 314, 150);
+            ctx.strokeRect(left + 11, top + 10, 292, 130);
+            ctx.beginPath();
+            for (let line = 12; line < 306; line += 17) {
+              ctx.moveTo(left + line, top);
+              ctx.lineTo(left + line + 5, top + 10);
+            }
+            ctx.stroke();
+          }
+          break;
         case 'core':
           for (const radius of [177, 241, 295]) {
             ctx.beginPath();
@@ -3670,116 +3916,220 @@
       }
     }
 
+    const STEEL = {
+      seam: '#121921', dark: '#242f39', face: '#3b4852', side: '#29343e',
+      plate: '#61717a', edge: '#8b999e', ochre: '#c28b50'
+    };
+
+    function solidPanel(color, points, outline = null, width = 1.5) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (outline) {
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+    }
+
+    function panelLine(color, width, points) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    function inset(color, x, y, w, h) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    function oval(color, x, y, rx, ry) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function useStructureSpace(x, y) {
+      const p = worldToScreen(x, y);
+      ctx.translate(p.x, p.y);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.lineJoin = 'round';
+      const offset = (x - cam.x) * .0018;
+      return (u, v, z) => [u * (1 + z * .0018) + offset * z, v * Y_SQUASH - z];
+    }
+
+    function armorBlock(project, w, d, z0, z1, top, front, side) {
+      const bevel = Math.min(9, w * .17, d * .17);
+      const footprint = [
+        [-w / 2 + bevel, -d / 2], [w / 2 - bevel, -d / 2],
+        [w / 2, -d / 2 + bevel], [w / 2, d / 2 - bevel],
+        [w / 2 - bevel, d / 2], [-w / 2 + bevel, d / 2],
+        [-w / 2, d / 2 - bevel], [-w / 2, -d / 2 + bevel]
+      ];
+      const roof = footprint.map(([u, v]) => project(u, v, z1));
+      const base = footprint.map(([u, v]) => project(u, v, z0));
+      // Paint the far faces first so only the exposed wall and bevels remain visible.
+      for (const i of [0, 1, 7, 2, 6, 3, 5, 4]) {
+        const next = (i + 1) % footprint.length;
+        solidPanel(i === 4 ? front : side, [base[i], base[next], roof[next], roof[i]], STEEL.seam);
+      }
+      solidPanel(top, roof, STEEL.seam);
+      panelLine(STEEL.edge, 1.3, [roof[3], roof[4], roof[5], roof[6]]);
+    }
+
+    function wallPlate(project, depth, x, w, bottom, top, color, outline = null) {
+      solidPanel(color, [
+        project(x, depth, bottom), project(x + w, depth, bottom),
+        project(x + w, depth, top), project(x, depth, top)
+      ], outline);
+    }
+
     function drawObstacle(o) {
       ctx.save();
-      const actorOverlap = player.y < o.y + o.d * .38 && player.y > o.y - o.d * .5 - o.h1 / Y_SQUASH &&
-        Math.abs(player.x - o.x) < o.w * .56 + 20;
-      if (actorOverlap && screenMode === 'playing') ctx.globalAlpha = .58;
-
       const { x, y, w, d, h1: h, style, neon } = o;
-      const shadow = worldToScreen(x + 9, y + 11, 0);
-      ctx.fillStyle = '#0b111a73';
-      ctx.beginPath();
-      ctx.ellipse(shadow.x, shadow.y, w * .58 * cam.zoom, d * .57 * Y_SQUASH * cam.zoom, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const overlap = player.y < y + d * .38 && player.y > y - d * .5 - h / Y_SQUASH &&
+        Math.abs(player.x - x) < w * .56 + 20;
+      if (overlap && screenMode === 'playing') ctx.globalAlpha = .58;
+      const project = useStructureSpace(x, y);
+      oval('#0a101877', 8, 8, w * .57, d * .57 * Y_SQUASH);
 
       if (style === 'vat') {
-        const base = worldToScreen(x, y, 0);
-        const cap = worldToScreen(x, y, h);
-        const radius = o.r * cam.zoom;
-        const depth = radius * Y_SQUASH;
-        ctx.fillStyle = o.wallFront;
-        const shell = new Path2D();
-        shell.moveTo(cap.x - radius, cap.y);
-        shell.lineTo(base.x - radius, base.y);
-        shell.ellipse(base.x, base.y, radius, depth, 0, Math.PI, 0, true);
-        shell.lineTo(cap.x + radius, cap.y);
-        shell.closePath();
-        ctx.fill(shell);
-        ctx.fillStyle = o.wallTop;
+        const r = o.r;
+        const depth = r * Y_SQUASH;
+        const [topX, topY] = project(0, 0, h);
         ctx.beginPath();
-        ctx.ellipse(cap.x, cap.y, radius, depth, 0, 0, Math.PI * 2);
+        ctx.moveTo(topX - r, topY);
+        ctx.lineTo(-r, 0);
+        ctx.ellipse(0, 0, r, depth, 0, Math.PI, 0, true);
+        ctx.lineTo(topX + r, topY);
+        ctx.closePath();
+        ctx.fillStyle = STEEL.face;
         ctx.fill();
-        ctx.strokeStyle = neon;
-        ctx.lineWidth = Math.max(1, 2 * cam.zoom);
-        ctx.beginPath();
-        ctx.ellipse(cap.x, cap.y, radius * .78, depth * .78, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = STEEL.seam;
         ctx.stroke();
-        ctx.fillStyle = neon + '95';
-        ctx.beginPath();
-        ctx.ellipse(cap.x, cap.y, radius * .42, depth * .42, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        drawBox3D(x, y, w, d, h, 0, o.wallTop, o.wallFront, o.wallSide);
-        if (style === 'stall' || style === 'train' || style === 'mast') {
-          const capHeight = style === 'mast' ? 13 : 8;
-          drawBox3D(x, y, w * (style === 'stall' ? 1.03 : .86), d * .81, capHeight, h, o.wallTop, o.wallFront, o.wallSide, neon);
+        for (const offset of [-.81, -.59, .59, .81]) {
+          const front = Math.sqrt(1 - offset * offset) * r;
+          wallPlate(project, front, offset * r - 3, 6, h * .05, h * .87, STEEL.dark);
         }
-        if (style === 'mast') {
-          drawBox3D(x, y, w * .18, d * .19, 25, h + 13, o.wallTop, o.wallFront, o.wallSide, neon);
+        oval(STEEL.seam, topX, topY, r + 2, depth + 2);
+        oval(o.wallTop, topX, topY, r, depth);
+        oval(STEEL.plate, topX, topY, r * .72, depth * .72);
+        oval(STEEL.dark, topX, topY, r * .58, depth * .58);
+        oval(neon + 'a8', topX, topY, r * .39, depth * .39);
+        for (const direction of [-1, 1]) {
+          inset(STEEL.ochre, topX + direction * r * .79 - 4, topY - 3, 8, 6);
+          inset(STEEL.seam, topX + direction * r * .79 - 2, topY - 1, 4, 2);
+        }
+      } else {
+        armorBlock(project, w, d, 0, h * .16, STEEL.plate, STEEL.dark, STEEL.seam);
+        armorBlock(project, w * .96, d * .96, h * .14, h, o.wallTop, STEEL.face, o.wallSide);
+        const front = d * .481;
+
+        if (style === 'train' || style === 'stall') {
+          const count = Math.max(2, Math.floor(w / (style === 'train' ? 34 : 39)));
+          const gap = w * .86 / count;
+          for (let i = 0; i < count; i++) {
+            const left = -w * .43 + i * gap;
+            wallPlate(project, front, left, gap * .8, h * .39, h * .81, STEEL.dark, STEEL.seam);
+            wallPlate(project, front, left + 3, gap * .8 - 6, h * .65, h * .76, neon + '88');
+          }
+          armorBlock(project, w * (style === 'stall' ? 1.02 : .95), d * .94, h, h + 8,
+            STEEL.plate, o.wallTop, STEEL.dark);
+        } else if (style === 'freight') {
+          for (let u = -w * .40; u < w * .43; u += 12) {
+            wallPlate(project, front, u, 3, h * .20, h * .91, STEEL.dark);
+            panelLine(STEEL.plate, 1.5, [project(u + 3, front, h * .21), project(u + 3, front, h * .90)]);
+          }
+        } else {
+          for (const side of [-1, 1]) {
+            wallPlate(project, front, side * w * .33 - w * .078, w * .156, h * .18, h * .93, STEEL.plate, STEEL.seam);
+            wallPlate(project, front, side * w * .33 - w * .029, w * .058, h * .32, h * .77, STEEL.dark);
+            wallPlate(project, front, side * w * .33 - w * .015, w * .030, h * .39, h * .63, neon + 'b3');
+          }
         }
 
-        const front = y + d * .502;
-        const count = style === 'freight' ? Math.max(3, Math.floor(w / 22)) : Math.max(2, Math.floor(w / 45));
-        for (let i = 0; i < count; i++) {
-          const px = x - w * .42 + (i + .5) * w * .84 / count;
-          const top = worldToScreen(px, front, h * .78);
-          const bottom = worldToScreen(px, front, h * (style === 'train' ? .48 : .15));
-          ctx.strokeStyle = style === 'train' ? neon + 'a0' : o.wallTop;
-          ctx.lineWidth = Math.max(1, cam.zoom * (style === 'train' ? 11 : 2.4));
-          ctx.beginPath();
-          ctx.moveTo(top.x, top.y);
-          ctx.lineTo(bottom.x, bottom.y);
-          ctx.stroke();
+        if (style === 'mast') {
+          armorBlock(project, w * .84, d * .85, h, h + 12, STEEL.plate, o.wallTop, STEEL.dark);
+          armorBlock(project, w * .20, d * .25, h + 12, h + 37, STEEL.plate, STEEL.face, STEEL.dark);
+          const tip = project(0, 0, h + 37);
+          oval(neon, tip[0], tip[1], 3.8, 2.4);
+        } else {
+          const vent = Math.min(38, w * .32);
+          armorBlock(project, vent, d * .30, h + (style === 'stall' || style === 'train' ? 8 : 0),
+            h + (style === 'stall' || style === 'train' ? 14 : 7), STEEL.plate, STEEL.dark, STEEL.seam);
+        }
+        const trim = style === 'freight' ? STEEL.ochre : neon + 'a8';
+        for (const side of [-1, 1]) {
+          const center = side * w * .38;
+          wallPlate(project, front, center - 5, 10, h * .19, h * .28, trim);
         }
       }
 
       if (o.sign && cam.zoom >= .36) {
-        const sign = worldToScreen(x, y + d * .506, h * (style === 'vat' ? .51 : .44));
-        const fontSize = Math.max(9, Math.min(18, 17 * cam.zoom, w * cam.zoom / (o.sign.length * .56)));
-        ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+        const baseline = style === 'vat' ? .41 : .37;
+        const [px, py] = project(0, d * .506, h * baseline);
+        const size = Math.max(9 / cam.zoom, Math.min(17, w / (o.sign.length * .61)));
+        ctx.font = `800 ${size}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const width = ctx.measureText(o.sign).width + 10 * cam.zoom;
-        ctx.fillStyle = '#141b22';
-        ctx.fillRect(sign.x - width / 2, sign.y - fontSize * .65, width, fontSize * 1.3);
+        const width = ctx.measureText(o.sign).width + 12;
+        inset(STEEL.seam, px - width / 2, py - size * .65, width, size * 1.3);
         ctx.fillStyle = neon;
-        ctx.fillText(o.sign, sign.x, sign.y);
+        ctx.fillText(o.sign, px, py);
       }
       ctx.restore();
     }
 
     function drawBase() {
-      const map = getActiveMap();
-      const sh = worldToScreen(CENTER_X + 6, CENTER_Y + 6, 0);
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath();
-      ctx.ellipse(sh.x, sh.y, BASE_RADIUS * 1.15 * cam.zoom, BASE_RADIUS * 1.05 * Y_SQUASH * cam.zoom, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      const project = useStructureSpace(CENTER_X, CENTER_Y);
+      const trim = getActiveMap().accent;
+      const powered = state.teslaLv > 0;
+      const signal = powered ? '#8ce9f5' : trim;
 
-      drawBox3D(CENTER_X, CENTER_Y, 84, 78, 34, 0, '#2a3d58', '#17253a', '#0f1a2b', map.accent);
-      drawBox3D(CENTER_X, CENTER_Y - 4, 52, 48, 28, 34, '#365074', '#1f324d', '#132033', '#7be8ff');
-
-      const coreP = worldToScreen(getPerspX(CENTER_X, CENTER_Y - 4, 68), CENTER_Y - 4, 68);
-      const pulse = 0.7 + 0.3 * Math.sin(simTime * 4.5);
-      ctx.fillStyle = state.teslaLv > 0 ? '#38bdf8' : map.accent;
-      ctx.globalAlpha = 0.28 * pulse;
-      ctx.beginPath();
-      ctx.arc(coreP.x, coreP.y, 20 * cam.zoom, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(coreP.x, coreP.y, Math.max(3, 8 * cam.zoom), 0, Math.PI * 2);
-      ctx.fill();
-
-      if (state.teslaLv > 0) {
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.lineWidth = Math.max(1.5, 2.5 * cam.zoom);
-        ctx.beginPath();
-        ctx.moveTo(coreP.x, coreP.y);
-        ctx.lineTo(coreP.x, coreP.y - 16 * cam.zoom);
-        ctx.stroke();
+      oval('#080e18a6', 6, 10, 63, 43);
+      armorBlock(project, 110, 96, 0, 9, STEEL.dark, STEEL.dark, STEEL.seam);
+      armorBlock(project, 90, 77, 8, 30, STEEL.plate, STEEL.face, STEEL.dark);
+      const front = 38.6;
+      wallPlate(project, front, -28, 56, 14, 28, STEEL.seam);
+      wallPlate(project, front, -22, 44, 18, 24, STEEL.dark);
+      for (let x = -20; x <= 17; x += 8) wallPlate(project, front, x, 4, 18, 24, STEEL.edge);
+      for (const side of [-1, 1]) {
+        const x = side * 34;
+        wallPlate(project, front, x - 4, 8, 16, 25, STEEL.ochre, STEEL.seam);
+        const p = project(side * 48, 32, 10);
+        oval(STEEL.ochre, p[0], p[1], 3.2, 2.3);
       }
+
+      armorBlock(project, 77, 63, 29, 47, STEEL.plate, STEEL.dark, STEEL.side);
+      armorBlock(project, 66, 55, 46, 52, STEEL.edge, STEEL.face, STEEL.dark);
+      const [centerX, centerY] = project(0, 0, 54);
+      oval(STEEL.seam, centerX, centerY, 24, 15);
+      oval(STEEL.face, centerX, centerY, 19, 11);
+      for (const side of [-1, 1]) {
+        solidPanel(STEEL.plate, [[centerX + side * 34, centerY + 2], [centerX + side * 27, centerY - 25],
+          [centerX + side * 18, centerY - 29], [centerX + side * 20, centerY + 4]], STEEL.seam, 2.5);
+        panelLine(trim, 2.6, [[centerX + side * 29, centerY - 4], [centerX + side * 24, centerY - 20]]);
+      }
+      const pulse = .78 + .22 * Math.sin(simTime * 4.5);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      solidPanel(signal, [[centerX, centerY - 35], [centerX + 13, centerY - 23], [centerX + 10, centerY - 9],
+        [centerX, centerY + 1], [centerX - 10, centerY - 9], [centerX - 13, centerY - 23]], STEEL.seam, 2);
+      solidPanel('#eaffec', [[centerX, centerY - 29], [centerX + 3.5, centerY - 18], [centerX, centerY - 9],
+        [centerX - 3.5, centerY - 18]]);
+      ctx.restore();
+      if (powered) {
+        panelLine('#b4f0fc', 2, [[centerX - 20, centerY - 13], [centerX - 14, centerY - 20],
+          [centerX - 10, centerY - 15], [centerX - 5, centerY - 22]]);
+      }
+      ctx.restore();
     }
 
     function paintRaccoon(brush, stride, facing, recoil = 0) {
@@ -3930,13 +4280,20 @@
         ctx.restore();
       }
 
-      if (player.muzzleFlash > 0) {
-        const weapon = getWeaponById(state.equippedWeapon);
-        const reach = weapon.spinBarrel || weapon.id === 'railgun' ? 27 : 21;
-        drawWeaponFlash(ground.x, ground.y - (23 + bob) * scale, player.aimAngle, reach, scale, weapon.bulletColor);
-        if (weapon.dual) {
-          drawWeaponFlash(ground.x, ground.y - (33 + bob) * scale, player.aimAngle, reach, scale, weapon.bulletColor);
+      const weapon = getWeaponById(state.equippedWeapon);
+      const heavy = weapon.spinBarrel || weapon.id === 'railgun';
+      if (heavy) {
+        const angle = player.aimAngle;
+        const recoil = player.recoilOffset * .55;
+        const x = ground.x + Math.cos(angle) * (17 - recoil) * scale;
+        const y = ground.y - (25 + bob) * scale + Math.sin(angle) * Y_SQUASH * (12 - recoil) * scale;
+        const heights = weapon.dual ? [y - 13 * scale, y] : [y];
+        for (const mountY of heights) {
+          const reach = drawHeavyWeapon(weapon, x, mountY, angle, scale * .9);
+          if (player.muzzleFlash > 0) drawWeaponFlash(x, mountY, angle, reach, scale * .9, weapon.bulletColor);
         }
+      } else if (player.muzzleFlash > 0) {
+        drawWeaponFlash(ground.x, ground.y - (23 + bob) * scale, player.aimAngle, 21, scale, weapon.bulletColor);
       }
     }
 
@@ -3945,32 +4302,111 @@
       if (emblem) emblem.src = UNIT_ART.raccoon.src;
     }
 
+    function drawRotaryBarrels(start, end, radius, spin, trim) {
+      inset(STEEL.seam, start, -radius - 2, end - start, (radius + 2) * 2);
+      for (let i = 0; i < 5; i++) {
+        const angle = spin + i * Math.PI * .4;
+        const y = Math.sin(angle) * radius;
+        const near = Math.cos(angle) > 0;
+        inset(near ? STEEL.edge : STEEL.face, start, y - .8, end - start, 1.7);
+      }
+      for (const x of [start + (end - start) * .4, end - 3]) {
+        inset(STEEL.dark, x - 1, -radius - 2.5, 4.5, (radius + 2.5) * 2);
+        inset(STEEL.plate, x, -radius - 2.5, 2, (radius + 2.5) * 2);
+      }
+      inset(trim, end - 3, -radius - 2.5, 3, 2.2);
+    }
+
+    function beginEquipment(x, y, angle, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(Math.sin(angle) * Y_SQUASH, Math.cos(angle)));
+      ctx.scale(scale, scale);
+      ctx.lineJoin = 'round';
+    }
+
+    function drawHeavyWeapon(weapon, x, y, angle, scale) {
+      beginEquipment(x, y, angle, scale);
+      const cannon = weapon.id === 'hyper_cannon';
+      const rail = weapon.id === 'railgun';
+      if (cannon || rail) {
+        const reach = cannon ? 31 : 34;
+        solidPanel(STEEL.plate, [[1,-7],[reach - 5,-7],[reach,-4],[reach,4],[reach - 5,7],[1,7]], STEEL.seam, 2);
+        inset(STEEL.dark, 7, -4, reach - 10, 8);
+        inset(weapon.bulletColor, 9, -1.4, reach - 15, 2.8);
+        for (let x = 14; x < reach - 3; x += 5) inset(STEEL.plate, x, -7, 2.4, 14);
+      } else {
+        drawRotaryBarrels(8, 31, 5, player.barrelSpin, STEEL.ochre);
+      }
+      solidPanel(STEEL.plate, [[-10,-5],[-5,-9],[6,-9],[12,-5],[12,6],[8,9],[-8,7],[-11,3]], STEEL.seam, 2);
+      inset(STEEL.ochre, -5, -6, 10, 3);
+      inset(STEEL.dark, -6, 1, 13, 4);
+      inset(weapon.bulletColor, 2, 1, 5, 2.5);
+      ctx.restore();
+      return rail ? 34 : 31;
+    }
+
     function drawTurret(def) {
       const rt = turretRuntimes[def.id];
-      const lv = state.turrets[def.id] || 0;
-      if (!rt || lv <= 0) return;
-      drawBox3D(rt.x, rt.y, 32, 30, 18, 0, '#334155', '#1e293b', '#0f172a', def.color);
-      const top = worldToScreen(rt.x, rt.y, 24);
-      const s = cam.zoom;
+      const level = state.turrets[def.id] || 0;
+      if (!rt || level <= 0) return;
+
       ctx.save();
-      ctx.translate(top.x, top.y);
-      ctx.rotate(rt.angle);
-      ctx.fillStyle = def.color;
-      ctx.fillRect(0, -3.5 * s, 18 * s, 7 * s);
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(0, 0, 7 * s, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = def.color;
-      ctx.lineWidth = Math.max(1, 1.8 * s);
-      ctx.stroke();
-      if (rt.flash > 0) {
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(21 * s, 0, 5.5 * s, 0, Math.PI * 2);
-        ctx.fill();
+      const project = useStructureSpace(rt.x, rt.y);
+      oval('#0a10189c', 5, 6, 25, 17);
+      armorBlock(project, 45, 42, 0, 7, STEEL.dark, STEEL.dark, STEEL.seam);
+      armorBlock(project, 35, 33, 7, 18, STEEL.plate, STEEL.face, STEEL.dark);
+      wallPlate(project, 16.6, -10, 20, 9, 15, STEEL.seam);
+      for (let i = 0; i < Math.min(level, 3); i++) {
+        wallPlate(project, 16.7, -7 + i * 6, 3.5, 10, 14, def.color);
       }
+      const [x, y] = project(0, 0, 20);
+      oval(STEEL.seam, x, y, 13, 7);
+      oval(STEEL.edge, x, y, 10, 5);
       ctx.restore();
+
+      const top = worldToScreen(rt.x, rt.y, 28);
+      const scale = cam.zoom;
+      const shot = Math.min(1, rt.flash / .08);
+      const mountX = top.x - Math.cos(rt.angle) * 2.2 * shot * scale;
+      const mountY = top.y - Math.sin(rt.angle) * Y_SQUASH * 2.2 * shot * scale;
+      beginEquipment(mountX, mountY, rt.angle, scale);
+
+      let reach = 28;
+      switch (def.id) {
+        case 'mg':
+          drawRotaryBarrels(6, reach, 4, rt.flash > 0 ? simTime * 33 : 0, def.color);
+          break;
+        case 'laser':
+          solidPanel(STEEL.plate, [[2,-7],[25,-7],[28,-4],[28,4],[25,7],[2,7]], STEEL.seam, 2);
+          inset(def.color, 10, -1.8, 16, 3.6);
+          inset(STEEL.dark, 20, -7, 3, 14);
+          break;
+        case 'missile':
+          reach = 19;
+          for (const row of [-1, 1]) {
+            const y = row * 5.6;
+            solidPanel(STEEL.plate, [[-4,y-5],[16,y-5],[20,y-3],[20,y+3],[16,y+5],[-4,y+5]], STEEL.seam, 2);
+            inset(def.color, 13, y - 3.5, 3.5, 7);
+          }
+          break;
+        case 'cryo':
+          reach = 24;
+          inset(STEEL.seam, 3, -7, 22, 14);
+          inset('#517682', 5, -6, 18, 12);
+          inset(def.color, 8, -3.5, 13, 7);
+          for (const x of [13, 21]) inset(STEEL.plate, x, -8, 3, 16);
+          break;
+      }
+      const receiverHeight = def.id === 'missile' ? 8 : 11;
+      solidPanel(STEEL.face, [[-14,-5],[-9,-receiverHeight],[3,-receiverHeight],[10,-6],[10,6],[3,receiverHeight],
+        [-9,receiverHeight],[-14,5]], STEEL.seam, 2);
+      solidPanel(STEEL.plate, [[-11,-5],[-7,-receiverHeight + 2],[3,-receiverHeight + 2],[6,-5]]);
+      inset(def.color, -8, -2, 10, 4);
+      inset(STEEL.seam, -8, 4, 5, 2);
+      ctx.restore();
+
+      if (rt.flash > 0) drawWeaponFlash(mountX, mountY, rt.angle, reach, scale, def.color);
     }
 
     const ALLY_SPRITE_HEIGHT = { fox: 48, bear: 55, owl: 35 };
@@ -4516,7 +4952,7 @@
         if (!isEndless) {
           const mapHeader = document.createElement('div');
           mapHeader.className = 'text-[11px] font-bold text-[#e2be68] px-1 pt-1';
-          mapHeader.textContent = '🗺️ 월드 선택 (W1~W10 · R5 보스전)';
+          mapHeader.textContent = `🗺️ 월드 선택 (W1~W${MAPS.length} · R${ROUNDS_PER_MAP} 보스전)`;
           list.appendChild(mapHeader);
 
           MAPS.forEach((m, idx) => {
@@ -4527,7 +4963,7 @@
               icon: isCurrent ? '📍' : (unlocked ? '🗺️' : '🔒'),
               title: m.name,
               badge: `R5 ${fmtNum(r5Count)}기`,
-              sub: m.subtitle,
+              sub: `${m.subtitle} · 진입로 ${m.district.lanes.length}→${m.district.lanes.length + m.district.reinforcements.length}개`,
               costHtml: isCurrent ? '<span class="text-[#4ade80]">진행 중</span>' : (unlocked ? '<span class="text-[#7be8ff]">이동</span>' : '<span class="text-[#64748b]">잠김</span>'),
               canAfford: unlocked && !isCurrent,
               active: isCurrent,
@@ -4794,7 +5230,7 @@
         if (state !== storyState) applyCheatOverridesToState(state);
         showToast('🔓 전부 오픈 ON! 월드·무한·무기·포탑·동료 해금');
       } else {
-        showToast('🔒 전부 오픈 OFF (무한 모드는 월드 10 클리어 시 해금)');
+        showToast(`🔒 전부 오픈 OFF · ${isEndlessUnlocked() ? '무한 모드 이용 가능' : `월드 ${MAPS.length} 클리어 시 무한 모드 해금`}`);
       }
       syncSettingsModalUI();
       updateMainMenuUI();
@@ -5217,6 +5653,9 @@
         }
         syncAllyRuntimes();
         drawMenuRaccoon();
+        setTxt('openMapManageBtn', `🗺️ 월드(맵) 선택 (1~${MAPS.length})`);
+        setTxt('settingsUnlockAllDesc', `월드 1~${MAPS.length} · 무한 · 무기 · 포탑 · 동료`);
+        setTxt('menuGameSummary', `${MAPS.length}개 월드 · ${MAPS.length * ROUNDS_PER_MAP}라운드 · ${WEAPON_TIERS.length}종 무기 성장형 2.5D 디펜스`);
         bindEvents();
         showMainMenu();
         render();
